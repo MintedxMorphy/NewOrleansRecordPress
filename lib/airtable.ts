@@ -36,6 +36,7 @@ const FIELD_ALIASES: Record<string, string[]> = {
   deposit: ['Deposit', 'DEPOSIT? Y/N', 'Deposit Received'],
   notes: ['Notes', 'Production Notes', 'Project Notes'],
   dash_notes: ['Dash Notes', 'Dashboard Notes', 'dash notes'],
+  due_date: ['Due Date'],
   due_note: ['Due Note', 'Due', 'Due Date', 'Target Date'],
   stage: ['Dashboard Stage', 'Stage', 'Status', 'Production Stage'],
 };
@@ -582,6 +583,7 @@ function mapRecordToJob(record: AirtableRecord): NORPJob & { airtable_record_id:
     deposit: field(fields, FIELD_ALIASES.deposit),
     notes: field(fields, FIELD_ALIASES.notes),
     dash_notes: field(fields, FIELD_ALIASES.dash_notes),
+    due_date: field(fields, FIELD_ALIASES.due_date),
     due_note: field(fields, FIELD_ALIASES.due_note),
     stage: inferStage(fields),
     stage_source: field(fields, FIELD_ALIASES.stage) ? 'airtable_dashboard_stage' : 'airtable_fields',

@@ -31,6 +31,7 @@ import {
   Truck,
   ChevronDown,
 } from 'lucide-react';
+import { comparePressQueueJobs, formatDueDate, pressQueueSortKey } from '@/lib/press-queue-order';
 
 type JobRecord = Record<string, string | number | boolean | null | undefined>;
 interface Job { [key: string]: string | number | boolean | string[] | JobRecord[] | Record<string, unknown> | undefined }
@@ -948,7 +949,9 @@ function sortJobs(jobs: Job[]) {
 }
 
 function stationJobs(jobs: Job[], station: Station) {
-  return sortJobs(jobs.filter(job => stationOf(job) === station));
+  const filtered = jobs.filter(job => stationOf(job) === station);
+  if (station === 'press_queue') return [...filtered].sort(comparePressQueueJobs);
+  return sortJobs(filtered);
 }
 
 function normalizeStationToken(raw: string): Station | undefined {
@@ -1013,7 +1016,9 @@ function stageSpanForJob(job: Job) {
 }
 
 function stationVisualJobs(jobs: Job[], station: Station) {
-  return sortJobs(jobs.filter(job => stageSpanForJob(job).includes(station)));
+  const filtered = jobs.filter(job => stageSpanForJob(job).includes(station));
+  if (station === 'press_queue') return [...filtered].sort(comparePressQueueJobs);
+  return sortJobs(filtered);
 }
 
 function stationAnchor(station: Station) {
@@ -1095,7 +1100,7 @@ function layoutBoard(jobs: Job[], heightByKey: Record<string, number> = {}): Boa
         start: startIndex,
         end: endIndex,
         height: heightByKey[key] || estimateCardHeight(job),
-        sort: dashboardOrder(job),
+        sort: stationOf(job) === 'press_queue' && !stretched ? pressQueueSortKey(job) : dashboardOrder(job),
         tiebreak: key,
         job,
         stretched,
@@ -1274,9 +1279,10 @@ function isStationDroppable(id: string): id is Station {
   return STATIONS.includes(id as Station);
 }
 
-function orderForInsertion(list: Job[], index: number) {
-  const previous = index > 0 ? dashboardOrder(list[index - 1]) : undefined;
-  const next = index < list.length - 1 ? dashboardOrder(list[index + 1]) : undefined;
+function orderForInsertion(list: Job[], index: number, pressQueue = false) {
+  const keyOf = (job: Job) => pressQueue ? pressQueueSortKey(job) : dashboardOrder(job);
+  const previous = index > 0 ? keyOf(list[index - 1]) : undefined;
+  const next = index < list.length - 1 ? keyOf(list[index + 1]) : undefined;
 
   if (previous !== undefined && next !== undefined) {
     if (next > previous) return (previous + next) / 2;
@@ -1284,6 +1290,7 @@ function orderForInsertion(list: Job[], index: number) {
   }
   if (previous !== undefined) return previous + 1;
   if (next !== undefined) {
+    if (pressQueue) return next - 1;
     // Insert strictly above the current first card. A 0.5 floor made every
     // later "move to top" collide with the existing #1 job, so sortJobs fell
     // back to customer/matrix name and the card snapped back.
@@ -1304,11 +1311,12 @@ function jobKeysMatch(a: Job[], b: Job[]) {
   return a.length === b.length && a.every((job, index) => jobKey(job) === jobKey(b[index]));
 }
 
-function insertionSortsIntoPlace(list: Job[], index: number, order: number) {
+function insertionSortsIntoPlace(list: Job[], index: number, order: number, pressQueue = false) {
   const nextList = list.map((job, jobIndex) => (
     jobIndex === index ? { ...job, dashboard_order: String(order) } : job
   ));
-  return jobKeysMatch(nextList, sortJobs(nextList));
+  const sorted = pressQueue ? [...nextList].sort(comparePressQueueJobs) : sortJobs(nextList);
+  return jobKeysMatch(nextList, sorted);
 }
 
 function orderAboveJobs(jobs: Job[]) {
@@ -1438,6 +1446,8 @@ function JobCard({
   const colors = value(job, ['colors', 'Colors', 'color', 'Color', 'Vinyl Color']);
   const weight = value(job, ['weight', 'Weight', 'Weight (g)']);
   const speed = value(job, ['speed', 'SPEED', 'Speed', 'RPM']);
+  const dueDate = value(job, ['due_date', 'Due Date']);
+  const dueDateLabel = dueDate ? formatDueDate(dueDate) : '';
   const shipDate = value(job, ['ship_date', 'SHIP DATE', 'Ship Date']);
   const notes = value(job, ['notes', 'Notes', 'Project Notes', 'Production Notes']);
   const rawDashNotes = value(job, ['dash_notes', 'Dash Notes', 'Dashboard Notes']);
@@ -1538,6 +1548,7 @@ function JobCard({
             </StatusPill>
           )}
           {extraActiveCount > 0 && <StatusPill color={COLORS.blue}>+{extraActiveCount} tracking</StatusPill>}
+          {dueDateLabel && <StatusPill color={COLORS.gold}>Due {dueDateLabel}</StatusPill>}
           {shipDate && <StatusPill color="#4DA3FF">{shipDate}</StatusPill>}
           {hasVariants
             ? <StatusPill color="#FFB84D">{duplicateCount} variants</StatusPill>
@@ -1899,13 +1910,14 @@ function Pipeline({
     destinationAfterVisual.splice(destinationIndex, 0, movedNext);
 
     let destinationAfterMove = destinationAfterVisual;
-    let movedOrder = orderForInsertion(destinationAfterMove, destinationIndex);
+    const pressQueueDrop = dropStation === 'press_queue';
+    let movedOrder = orderForInsertion(destinationAfterMove, destinationIndex, pressQueueDrop);
     const neighborsToBeat = destinationAfterMove.slice(destinationIndex + 1);
-    if (neighborsToBeat.length && destinationIndex === 0) {
+    if (!pressQueueDrop && neighborsToBeat.length && destinationIndex === 0) {
       movedOrder = orderAboveJobs(neighborsToBeat);
     }
     let persistColumn = false;
-    if (insertionSortsIntoPlace(destinationAfterMove, destinationIndex, movedOrder)) {
+    if (insertionSortsIntoPlace(destinationAfterMove, destinationIndex, movedOrder, pressQueueDrop)) {
       destinationAfterMove = destinationAfterMove.map((job, index) => (
         index === destinationIndex ? { ...movedNext, dashboard_order: String(movedOrder) } : job
       ));
@@ -2452,6 +2464,7 @@ function JobDrawer({
     ['Labels', value(job, ['labels_arrived', 'center labels'])],
     ['Sleeves', value(job, ['sleeves_arrived', 'Inner sleeves'])],
     ['Jackets', value(job, ['jackets_arrived', 'Jackets'])],
+    ['Due Date', formatDueDate(value(job, ['due_date', 'Due Date']))],
     ['Ship Date', value(job, ['ship_date', 'SHIP DATE'])],
     ['Order', value(job, ['order_number', 'ORDER NUMBER'])],
   ].filter(([, detail]) => detail);

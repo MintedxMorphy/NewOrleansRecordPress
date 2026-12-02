@@ -26,6 +26,7 @@ export interface NORPJob {
   deposit: string;
   notes: string;
   dash_notes?: string;
+  due_date?: string;
   due_note: string;
   stage: string;
   stage_source?: string;

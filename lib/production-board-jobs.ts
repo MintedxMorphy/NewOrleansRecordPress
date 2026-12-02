@@ -1,6 +1,7 @@
 import { getAirtableJobs, isAirtableConfigured } from './airtable';
 import { getNORPJobs } from './norp-sheet';
 import { applyProductionLogInferences } from './production-log-inference';
+import { earliestDueDate } from './press-queue-order';
 
 const STAGE_RANK: Record<string, number> = {
   pre_production: 1,
@@ -105,8 +106,11 @@ function mergeVariantGroup<T extends Record<string, any>>(group: T[]) {
     .map(job => job.airtable_record_id)
     .filter((id): id is string => Boolean(id));
 
+  const dueDate = earliestDueDate(group);
+
   return {
     ...winner,
+    ...(dueDate ? { due_date: dueDate } : {}),
     variant_count: group.length,
     duplicate_count: group.length,
     merged_record_ids: mergedRecordIds,
@@ -148,7 +152,8 @@ export function dedupeBoardJobs<T extends Record<string, any>>(jobs: T[]) {
     const signatures = new Set(group.map(variantSignature));
     if (signatures.size === 1) {
       const winner = group.reduce((best, job) => betterJob(best, job), group[0]);
-      return { ...winner, duplicate_count: group.length };
+      const dueDate = earliestDueDate(group);
+      return { ...winner, ...(dueDate ? { due_date: dueDate } : {}), duplicate_count: group.length };
     }
 
     return mergeVariantGroup(group);
