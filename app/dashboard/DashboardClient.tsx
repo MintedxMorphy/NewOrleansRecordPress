@@ -32,6 +32,16 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { comparePressQueueJobs, formatDueDate, pressQueueSortKey } from '@/lib/press-queue-order';
+import {
+  PRESS_MACHINE_LABELS,
+  effectivePressMachineForRow,
+  formatPressOverrideMarker,
+  pressOverrideFromNotes,
+  stripPressOverrideMarker,
+  withPressOverrideMarker,
+  type PressMachine,
+  type PressMachineDisplay,
+} from '@/lib/press-machine';
 
 type JobRecord = Record<string, string | number | boolean | null | undefined>;
 interface Job { [key: string]: string | number | boolean | string[] | JobRecord[] | Record<string, unknown> | undefined }
@@ -43,7 +53,8 @@ interface Props {
 
 const STATIONS = [
   'pre_production',
-  'press_queue',
+  'press_queue_finebilt',
+  'press_queue_warmtone',
   'now_pressing',
   'quality_control',
   'sleeving',
@@ -53,6 +64,13 @@ const STATIONS = [
 
 type Station = typeof STATIONS[number];
 type DashboardStage = Station | 'completed';
+
+const PRESS_MACHINE_COLORS: Record<PressMachineDisplay, string> = {
+  finebilt: '#FF7A59',
+  warmtone: '#6EC6FF',
+  both: '#D8A8FF',
+  unassigned: '#FFB800',
+};
 
 const STATION_META: Record<Station, {
   label: string;
@@ -68,12 +86,19 @@ const STATION_META: Record<Station, {
     icon: ClipboardList,
     description: 'lacquers, stampers, parts',
   },
-  press_queue: {
-    label: 'Press Queue',
-    shortLabel: 'Queue',
+  press_queue_finebilt: {
+    label: 'Finebilt Queue',
+    shortLabel: 'Finebilt',
+    color: '#FF7A59',
+    icon: Disc3,
+    description: 'splatter, glitter, ≤250',
+  },
+  press_queue_warmtone: {
+    label: 'Warmtone Queue',
+    shortLabel: 'Warmtone',
     color: '#6EC6FF',
     icon: Disc3,
-    description: 'approved and waiting',
+    description: 'over 250 runs',
   },
   now_pressing: {
     label: 'NOW PRESSING',
@@ -199,11 +224,36 @@ function variantCount(job: Job) {
   return Array.isArray(variants) ? variants.length : 0;
 }
 
+function isPressQueueStation(station: string): station is 'press_queue_finebilt' | 'press_queue_warmtone' {
+  return station === 'press_queue_finebilt' || station === 'press_queue_warmtone';
+}
+
+function airtableStageForStation(stage: DashboardStage): string {
+  if (isPressQueueStation(stage)) return 'press_queue';
+  return stage;
+}
+
+function jobPressMachine(job: Job): PressMachineDisplay {
+  const explicit = value(job, ['press_machine']).toLowerCase();
+  if (explicit === 'finebilt' || explicit === 'warmtone' || explicit === 'both' || explicit === 'unassigned') {
+    return explicit;
+  }
+  const evaluated = effectivePressMachineForRow(job as Record<string, unknown>);
+  return evaluated.machine ?? 'unassigned';
+}
+
+function pressQueueStationForJob(job: Job): 'press_queue_finebilt' | 'press_queue_warmtone' {
+  return jobPressMachine(job) === 'warmtone' ? 'press_queue_warmtone' : 'press_queue_finebilt';
+}
+
 function stationOf(job: Job): DashboardStage {
   const raw = value(job, ['stage', 'Dashboard Stage']).toLowerCase().replace(/[\s-]+/g, '_');
+  if (raw === 'press_queue_finebilt' || raw === 'press_queue_warmtone') return raw;
+  if (raw === 'press_queue' || ['approved', 'test_pressing', 'test_pressings'].includes(raw)) {
+    return pressQueueStationForJob(job);
+  }
   if (STATIONS.includes(raw as Station)) return raw as Station;
   if (['quote', 'deposit', 'plates'].includes(raw)) return 'pre_production';
-  if (['approved', 'test_pressing', 'test_pressings'].includes(raw)) return 'press_queue';
   if (['press', 'pressing'].includes(raw)) return 'now_pressing';
   if (['qc', 'quality'].includes(raw)) return 'quality_control';
   if (['pack', 'packing'].includes(raw)) return 'assembly';
@@ -239,7 +289,7 @@ function jobQuantity(job: Job) {
 function recordsLeftToPress(job: Job) {
   const station = stationOf(job);
   const qty = jobQuantity(job);
-  if (station === 'pre_production' || station === 'press_queue') return qty;
+  if (station === 'pre_production' || isPressQueueStation(station)) return qty;
   if (station === 'now_pressing') return Math.max(0, qty - displayedRecordsPressed(job));
   return 0;
 }
@@ -257,6 +307,10 @@ function boardSyncSignature(jobs: Job[]) {
   return jobs.map(job => [
     jobKey(job),
     stationOf(job),
+    jobPressMachine(job),
+    value(job, ['press_machine_source', 'press_override']),
+    job.press_split ? 'split' : '',
+    value(job, ['press_split_partner_stage']),
     dashboardOrder(job),
     value(job, ['quantity', 'Quantity', 'Qty', 'Run Size']),
     displayedRecordsPressed(job),
@@ -950,18 +1004,24 @@ function sortJobs(jobs: Job[]) {
 
 function stationJobs(jobs: Job[], station: Station) {
   const filtered = jobs.filter(job => stationOf(job) === station);
-  if (station === 'press_queue') return [...filtered].sort(comparePressQueueJobs);
+  if (isPressQueueStation(station)) return [...filtered].sort(comparePressQueueJobs);
   return sortJobs(filtered);
 }
 
-function normalizeStationToken(raw: string): Station | undefined {
+function normalizeStationToken(raw: string, preferredPressQueue: 'press_queue_finebilt' | 'press_queue_warmtone' = 'press_queue_finebilt'): Station | undefined {
   const normalized = raw.toLowerCase().trim().replace(/["']/g, '').replace(/[\s-]+/g, '_');
   const aliases: Record<string, Station> = {
     prep: 'pre_production',
     pre_production: 'pre_production',
     preproduction: 'pre_production',
-    queue: 'press_queue',
-    press_queue: 'press_queue',
+    queue: preferredPressQueue,
+    press_queue: preferredPressQueue,
+    finebilt: 'press_queue_finebilt',
+    finebilt_queue: 'press_queue_finebilt',
+    press_queue_finebilt: 'press_queue_finebilt',
+    warmtone: 'press_queue_warmtone',
+    warmtone_queue: 'press_queue_warmtone',
+    press_queue_warmtone: 'press_queue_warmtone',
     pressing: 'now_pressing',
     now_pressing: 'now_pressing',
     qc: 'quality_control',
@@ -991,13 +1051,16 @@ function contiguousStageSpan(stations: Station[]) {
   return STATIONS.slice(start, end + 1) as Station[];
 }
 
-function stageSpanFromNotes(notes: string) {
+function stageSpanFromNotes(
+  notes: string,
+  preferredPressQueue: 'press_queue_finebilt' | 'press_queue_warmtone' = 'press_queue_finebilt',
+) {
   const match = notes.match(STAGE_SPAN_MARKER_RE);
   if (!match) return [] as Station[];
 
   const parsedStations = match[1]
     .split(/\s*(?:,|\||>|→|–|—)\s*/)
-    .map(normalizeStationToken)
+    .map(token => normalizeStationToken(token, preferredPressQueue))
     .filter(Boolean) as Station[];
 
   return contiguousStageSpan(parsedStations);
@@ -1009,7 +1072,7 @@ function stageSpanForJob(job: Job) {
 
   const primary = jobStage as Station;
   const rawDashNotes = value(job, ['dash_notes', 'Dash Notes', 'Dashboard Notes']);
-  const span = stageSpanFromNotes(rawDashNotes);
+  const span = stageSpanFromNotes(rawDashNotes, pressQueueStationForJob(job));
 
   if (span.length < 2 || !span.includes(primary)) return [primary];
   return span;
@@ -1017,7 +1080,7 @@ function stageSpanForJob(job: Job) {
 
 function stationVisualJobs(jobs: Job[], station: Station) {
   const filtered = jobs.filter(job => stageSpanForJob(job).includes(station));
-  if (station === 'press_queue') return [...filtered].sort(comparePressQueueJobs);
+  if (isPressQueueStation(station)) return [...filtered].sort(comparePressQueueJobs);
   return sortJobs(filtered);
 }
 
@@ -1100,7 +1163,7 @@ function layoutBoard(jobs: Job[], heightByKey: Record<string, number> = {}): Boa
         start: startIndex,
         end: endIndex,
         height: heightByKey[key] || estimateCardHeight(job),
-        sort: stationOf(job) === 'press_queue' && !stretched ? pressQueueSortKey(job) : dashboardOrder(job),
+        sort: isPressQueueStation(stationOf(job)) && !stretched ? pressQueueSortKey(job) : dashboardOrder(job),
         tiebreak: key,
         job,
         stretched,
@@ -1164,11 +1227,13 @@ function shiftedSpanForStage(job: Job, targetStage: Station) {
 function searchableJobText(job: Job) {
   const variantText = jobRecords(job.variants)
     .map(variant => [
-        variant.colors,
-        variant.quantity,
-        variant.run_label,
-      ].filter(Boolean).join(' '))
+      variant.colors,
+      variant.quantity,
+      variant.run_label,
+      variant.press_machine ? PRESS_MACHINE_LABELS[variant.press_machine as PressMachineDisplay] : '',
+    ].filter(Boolean).join(' '))
     .join(' ');
+  const pressLabel = PRESS_MACHINE_LABELS[jobPressMachine(job)];
 
   return [
     value(job, JOB_TITLE_KEYS),
@@ -1176,6 +1241,8 @@ function searchableJobText(job: Job) {
     value(job, ['order_number', 'ORDER NUMBER']),
     value(job, ['quantity', 'Quantity', 'Qty', 'Run Size']),
     value(job, ['colors', 'Colors', 'color', 'Color', 'Vinyl Color']),
+    pressLabel,
+    job.press_split ? 'split' : '',
     variantText,
     value(job, ['notes', 'Notes', 'Project Notes', 'Production Notes']),
     value(job, ['dash_notes', 'Dash Notes', 'Dashboard Notes']),
@@ -1192,7 +1259,7 @@ function isRushOrder(notes: string) {
 }
 
 function visibleDashNotes(notes: string) {
-  return notes
+  return stripPressOverrideMarker(notes)
     .replace(/\[Run\s+\d+\s*\/\s*\d+\]/gi, '')
     .replace(/\[Rush\s+Order\]/gi, '')
     .replace(STAGE_SPAN_MARKER_GLOBAL_RE, '')
@@ -1209,16 +1276,20 @@ function formatStageSpanMarker(span: Station[]) {
 function dashNotesWithDashboardMarkers(
   originalNotes: string,
   visibleNotes: string,
-  options?: boolean | { rushOverride?: boolean; stageSpanOverride?: Station[] },
+  options?: boolean | { rushOverride?: boolean; stageSpanOverride?: Station[]; pressOverride?: PressMachine | null },
 ) {
   const match = originalNotes.match(/\[Run\s+\d+\s*\/\s*\d+\]/i);
   const rushOverride = typeof options === 'boolean' ? options : options?.rushOverride;
   const stageSpanOverride = typeof options === 'object' ? options.stageSpanOverride : undefined;
+  const pressOverride = typeof options === 'object' && options.pressOverride !== undefined
+    ? options.pressOverride
+    : pressOverrideFromNotes(originalNotes);
   const rushed = rushOverride ?? isRushOrder(originalNotes);
   const stageSpan = stageSpanOverride ?? stageSpanFromNotes(originalNotes);
   return [
     match?.[0],
     rushed ? RUSH_MARKER : '',
+    formatPressOverrideMarker(pressOverride),
     formatStageSpanMarker(stageSpan),
     visibleNotes.trim(),
   ].filter(Boolean).join('\n');
@@ -1242,7 +1313,7 @@ function persistReorder(updates: Job[]) {
   const expandedUpdates = updates.flatMap((job, index) => (
     mergedRecordIds(job).map(jobId => ({
       job_id: jobId,
-      stage: stationOf(job),
+      stage: airtableStageForStation(stationOf(job)),
       order: index + 1,
     }))
   ));
@@ -1255,12 +1326,13 @@ function persistReorder(updates: Job[]) {
 }
 
 async function persistJobPosition(job: Job, stage: DashboardStage, order: number) {
+  const airtableStage = airtableStageForStation(stage);
   let lastResponse: Response | null = null;
   for (const jobId of mergedRecordIds(job)) {
     lastResponse = await fetch(`/api/jobs/${encodeURIComponent(jobId)}/stage`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ stage, order }),
+      body: JSON.stringify({ stage: airtableStage, order }),
     });
     if (!lastResponse.ok) return lastResponse;
   }
@@ -1272,6 +1344,17 @@ function persistDashNotes(job: Job, dashNotes: string) {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ dash_notes: dashNotes }),
+  });
+}
+
+function persistPressOverride(job: Job, machine: PressMachine | null) {
+  return fetch(`/api/jobs/${encodeURIComponent(jobKey(job))}/dash-notes`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      press_machine: machine,
+      record_ids: mergedRecordIds(job),
+    }),
   });
 }
 
@@ -1458,6 +1541,18 @@ function JobCard({
   const inferredAt = value(job, ['inferred_stage_at']);
   const duplicateCount = variantCount(job);
   const hasVariants = duplicateCount > 1 && Array.isArray(job.variants) && job.variants.length > 1;
+  const pressMachine = jobPressMachine(job);
+  const pressColor = PRESS_MACHINE_COLORS[pressMachine];
+  const pressLabel = PRESS_MACHINE_LABELS[pressMachine];
+  const pressIsManual = value(job, ['press_machine_source']) === 'manual';
+  const isSplitPressJob = job.press_split === true || job.press_split === 'true';
+  const splitPartnerRaw = value(job, ['press_split_partner_stage']);
+  const splitPartnerStation = splitPartnerRaw
+    ? (splitPartnerRaw === 'press_queue'
+      ? (pressMachine === 'finebilt' ? 'press_queue_warmtone' : 'press_queue_finebilt')
+      : (STATIONS.includes(splitPartnerRaw as Station) ? (splitPartnerRaw as Station) : undefined))
+    : undefined;
+  const splitPartnerLabel = splitPartnerStation ? STATION_META[splitPartnerStation].shortLabel : '';
   const artReady = job.art_received === true || job.art_received === 'true';
   const canComplete = !readOnly && station === 'shipping' && Boolean(onComplete);
   const completeColor = COLORS.red;
@@ -1500,10 +1595,10 @@ function JobCard({
         <div style={{
           alignItems: 'center',
           background: '#071823',
-          border: `1px solid ${STATION_META.press_queue.color}AA`,
+          border: `1px solid ${meta.color}AA`,
           borderRadius: '999px',
-          boxShadow: `0 0 18px ${STATION_META.press_queue.color}26`,
-          color: STATION_META.press_queue.color,
+          boxShadow: `0 0 18px ${meta.color}26`,
+          color: meta.color,
           display: 'flex',
           fontFamily: 'monospace',
           fontSize: compact ? '14px' : '13px',
@@ -1534,6 +1629,14 @@ function JobCard({
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', marginTop: '9px' }}>
+          <StatusPill color={pressColor}>
+            {pressLabel}{pressIsManual ? ' · Manual' : ''}
+          </StatusPill>
+          {isSplitPressJob && (
+            <StatusPill color="#D8A8FF">
+              Split{splitPartnerLabel ? ` · Other in ${splitPartnerLabel}` : ''}
+            </StatusPill>
+          )}
           {stretchLabel && <StatusPill color={meta.color}>Spans {stretchLabel}</StatusPill>}
           {rushed && <StatusPill color={COLORS.red}>Rush</StatusPill>}
           {quantity && <StatusPill color={meta.color}>{quantity}</StatusPill>}
@@ -1732,6 +1835,7 @@ function Pipeline({
   onJobOpen,
   onError,
   onBusyChange,
+  onRefreshNeeded,
   isMobile = false,
   readOnly = false,
 }: {
@@ -1741,6 +1845,7 @@ function Pipeline({
   onJobOpen: (job: Job) => void;
   onError: (message: string) => void;
   onBusyChange?: (busy: boolean) => void;
+  onRefreshNeeded?: () => void;
   isMobile?: boolean;
   readOnly?: boolean;
 }) {
@@ -1890,12 +1995,56 @@ function Pipeline({
     const preservedSpan = fromStretched && !keepStretch
       ? shiftedSpanForStage(moved, dropStation)
       : undefined;
+
+    const currentMachine = jobPressMachine(moved);
+    const isMixedCard = currentMachine === 'both';
+    const isSplitCard = moved.press_split === true || moved.press_split === 'true';
+    let pressOverrideChanged = false;
+    let nextPressOverride: PressMachine | null = null;
+    let nextPressMachine: PressMachineDisplay = currentMachine;
+    let nextPressSource = value(moved, ['press_machine_source']) || 'auto';
+
+    if (isPressQueueStation(dropStation) && !isMixedCard) {
+      const targetPress: PressMachine = dropStation === 'press_queue_warmtone' ? 'warmtone' : 'finebilt';
+      const autoPress = value(moved, ['press_auto_machine']).toLowerCase();
+      if (currentMachine === 'unassigned') {
+        if (targetPress === 'warmtone' || fromId === 'press_queue_warmtone') {
+          pressOverrideChanged = true;
+          nextPressOverride = targetPress;
+          nextPressMachine = targetPress;
+          nextPressSource = 'manual';
+        }
+      } else if (currentMachine !== targetPress) {
+        pressOverrideChanged = true;
+        if (autoPress === targetPress) {
+          nextPressOverride = null;
+          nextPressMachine = targetPress;
+          nextPressSource = 'auto';
+        } else {
+          nextPressOverride = targetPress;
+          nextPressMachine = targetPress;
+          nextPressSource = 'manual';
+        }
+      }
+    }
+
     const nextDashNotes = preservedSpan
-      ? dashNotesWithDashboardMarkers(rawDashNotes, visibleDashNotes(rawDashNotes), { stageSpanOverride: preservedSpan })
-      : undefined;
-    const movedNext = {
+      ? dashNotesWithDashboardMarkers(rawDashNotes, visibleDashNotes(rawDashNotes), {
+          stageSpanOverride: preservedSpan,
+          ...(pressOverrideChanged ? { pressOverride: nextPressOverride } : {}),
+        })
+      : pressOverrideChanged
+        ? withPressOverrideMarker(rawDashNotes, nextPressOverride)
+        : undefined;
+
+    const movedNext: Job = {
       ...moved,
-      stage: targetStage,
+      stage: airtableStageForStation(targetStage),
+      ...(pressOverrideChanged ? {
+        press_machine: nextPressMachine,
+        press_machine_source: nextPressSource,
+        press_override: nextPressOverride ?? '',
+      } : {}),
       ...(nextDashNotes !== undefined ? { dash_notes: nextDashNotes, 'Dash Notes': nextDashNotes } : {}),
     };
 
@@ -1905,12 +2054,12 @@ function Pipeline({
     const previousVisualIndex = stationVisualJobs(visibleActiveJobs, dropStation)
       .findIndex(job => jobKey(job) === jobKey(moved));
     const sameVisualColumn = keepStretch || fromId === dropStation;
-    if (sameVisualColumn && previousVisualIndex === destinationIndex && !nextDashNotes) return;
+    if (sameVisualColumn && previousVisualIndex === destinationIndex && !nextDashNotes && !pressOverrideChanged) return;
 
     destinationAfterVisual.splice(destinationIndex, 0, movedNext);
 
     let destinationAfterMove = destinationAfterVisual;
-    const pressQueueDrop = dropStation === 'press_queue';
+    const pressQueueDrop = isPressQueueStation(dropStation);
     let movedOrder = orderForInsertion(destinationAfterMove, destinationIndex, pressQueueDrop);
     const neighborsToBeat = destinationAfterMove.slice(destinationIndex + 1);
     if (!pressQueueDrop && neighborsToBeat.length && destinationIndex === 0) {
@@ -1934,6 +2083,7 @@ function Pipeline({
     onJobsChange(nextJobs);
     onError('');
 
+    let shouldRefreshBoard = false;
     try {
       if (persistColumn) {
         const response = await persistReorder(destinationAfterMove);
@@ -1944,16 +2094,30 @@ function Pipeline({
       } else {
         await saveMovedJob(movedPersisted, targetStage, dashboardOrder(movedPersisted));
       }
-      if (nextDashNotes !== undefined) {
+      if (pressOverrideChanged) {
+        const overrideResponse = await persistPressOverride(movedPersisted, nextPressOverride);
+        if (!overrideResponse.ok) {
+          const body = await overrideResponse.json().catch(() => ({}));
+          throw new Error(body.error || `Airtable press override save failed (${overrideResponse.status})`);
+        }
+      }
+      if (preservedSpan && nextDashNotes !== undefined) {
         const notesResponse = await persistDashNotes(movedPersisted, nextDashNotes);
         if (!notesResponse.ok) {
           const body = await notesResponse.json().catch(() => ({}));
           throw new Error(body.error || `Airtable stretch save failed (${notesResponse.status})`);
         }
       }
+      shouldRefreshBoard = isMixedCard || isSplitCard || pressOverrideChanged;
     } catch (error) {
       onError(`Move shown locally, but Airtable save failed: ${error instanceof Error ? error.message : String(error)}`);
+    } finally {
+      onBusyChange?.(false);
     }
+    if (shouldRefreshBoard) {
+      onRefreshNeeded?.();
+    }
+    return;
     } finally {
       onBusyChange?.(false);
     }
@@ -2073,7 +2237,7 @@ function Pipeline({
         ref={boardRef}
         style={{
           display: 'grid',
-          gridTemplateColumns: isMobile ? '1fr' : 'repeat(7, minmax(0, 1fr))',
+          gridTemplateColumns: isMobile ? '1fr' : `repeat(${STATIONS.length}, minmax(0, 1fr))`,
           gap: isMobile ? '14px' : '10px',
           paddingBottom: '12px',
           position: 'relative',
@@ -2085,7 +2249,7 @@ function Pipeline({
             style={{
               display: 'grid',
               gap: '10px',
-              gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+              gridTemplateColumns: `repeat(${STATIONS.length}, minmax(0, 1fr))`,
               gridTemplateRows: `${Math.max(spanLayerHeight, 1)}px`,
               height: `${spanLayerHeight}px`,
               left: 0,
@@ -2126,7 +2290,8 @@ function Pipeline({
             ? stationJobs(visibleJobs, station).map(job => ({ kind: 'job' as const, entry: { job, startIndex: 0, endIndex: 0, top: 0, height: 0, stretched: false } }))
             : columnSlots(boardLayout, station);
           const isNowPressing = station === 'now_pressing';
-          const visualQueue = station === 'press_queue' ? stationVisualJobs(visibleJobs, station) : [];
+          const isPressQueue = isPressQueueStation(station);
+          const visualQueue = isPressQueue ? stationVisualJobs(visibleJobs, station) : [];
 
           const stationHeader = (
                   <div style={{ borderBottom: `1px solid ${COLORS.border}`, marginBottom: '8px', paddingBottom: '9px' }}>
@@ -2195,7 +2360,7 @@ function Pipeline({
                       const visualIndex = visualQueue.findIndex(candidate => jobKey(candidate) === jobKey(job));
                       const card = renderJobCard(job, {
                         compact: isMobile,
-                        queueRank: station === 'press_queue' && visualIndex >= 0 ? visualIndex + 1 : undefined,
+                        queueRank: isPressQueue && visualIndex >= 0 ? visualIndex + 1 : undefined,
                         stretch: stretchForJob(job, isMobile),
                       });
 
@@ -2228,7 +2393,7 @@ function Pipeline({
                             >
                               {renderJobCard(job, {
                                 compact: isMobile,
-                                queueRank: station === 'press_queue' && visualIndex >= 0 ? visualIndex + 1 : undefined,
+                                queueRank: isPressQueue && visualIndex >= 0 ? visualIndex + 1 : undefined,
                                 stretch: stretchForJob(job, isMobile),
                                 dragHandleProps: dragProvided.dragHandleProps,
                               })}
@@ -2377,6 +2542,7 @@ function JobDrawer({
   onClose,
   onDashNotesSave,
   onRushToggle,
+  onPressMachineChange,
   onStageSpanSave,
   onSplitJob,
   onRecordsPressedSave,
@@ -2389,6 +2555,7 @@ function JobDrawer({
   onClose: () => void;
   onDashNotesSave: (job: Job, dashNotes: string) => Promise<void>;
   onRushToggle: (job: Job, rushed: boolean) => Promise<void>;
+  onPressMachineChange: (job: Job, machine: PressMachine | null) => Promise<void>;
   onStageSpanSave: (job: Job, span: Station[]) => Promise<void>;
   onSplitJob: (job: Job, payload: { stage: Station; quantity: string }) => Promise<void>;
   onRecordsPressedSave: (job: Job, recordsPressed: number | null) => Promise<void>;
@@ -2404,12 +2571,28 @@ function JobDrawer({
   const dashNotes = visibleDashNotes(rawDashNotes);
   const runLabel = runLabelFromNotes(rawDashNotes);
   const rushed = isRushOrder(rawDashNotes);
+  const pressMachine = jobPressMachine(job);
+  const pressColor = PRESS_MACHINE_COLORS[pressMachine];
+  const pressLabel = PRESS_MACHINE_LABELS[pressMachine];
+  const pressSource = value(job, ['press_machine_source']) || 'auto';
+  const pressOverride = value(job, ['press_override']).toLowerCase();
+  const isSplitPressJob = job.press_split === true || job.press_split === 'true';
+  const isRecombinedPressJob = job.press_recombined === true || job.press_recombined === 'true';
+  const splitPartnerRaw = value(job, ['press_split_partner_stage']);
+  const splitPartnerStation = splitPartnerRaw
+    ? (splitPartnerRaw === 'press_queue'
+      ? (pressMachine === 'finebilt' ? 'press_queue_warmtone' : 'press_queue_finebilt')
+      : (STATIONS.includes(splitPartnerRaw as Station) ? (splitPartnerRaw as Station) : undefined))
+    : undefined;
+  const splitPartnerLabel = splitPartnerStation ? STATION_META[splitPartnerStation].label : '';
   const currentStageSpan = stageSpanForJob(job);
   const currentSpanStart = currentStageSpan[0] ?? station;
   const currentSpanEnd = currentStageSpan[currentStageSpan.length - 1] ?? station;
   const [draftDashNotes, setDraftDashNotes] = useState(dashNotes);
   const [savingNotes, setSavingNotes] = useState(false);
   const [savingRush, setSavingRush] = useState(false);
+  const [savingPress, setSavingPress] = useState(false);
+  const [pressError, setPressError] = useState('');
   const [spanStart, setSpanStart] = useState<Station>(currentSpanStart);
   const [spanEnd, setSpanEnd] = useState<Station>(currentSpanEnd);
   const [savingSpan, setSavingSpan] = useState(false);
@@ -2496,6 +2679,18 @@ function JobDrawer({
       setNotesError(error instanceof Error ? error.message : String(error));
     } finally {
       setSavingRush(false);
+    }
+  };
+
+  const changePressMachine = async (machine: PressMachine | null) => {
+    setSavingPress(true);
+    setPressError('');
+    try {
+      await onPressMachineChange(job, machine);
+    } catch (error) {
+      setPressError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setSavingPress(false);
     }
   };
   const saveStageSpan = async (span: Station[]) => {
@@ -2589,13 +2784,73 @@ function JobDrawer({
             fontSize: '14px',
             fontWeight: 900,
             justifyContent: 'center',
-            marginBottom: '22px',
+            marginBottom: '16px',
             padding: '11px 14px',
             width: '100%',
           }}
         >
           {savingRush ? 'Saving Rush...' : rushed ? 'Rush Order On' : 'Rush Order'}
         </button>
+
+        <div style={{
+          background: COLORS.card,
+          border: `1px solid ${pressColor}55`,
+          borderRadius: '8px',
+          marginBottom: '22px',
+          padding: '14px',
+        }}>
+          <div style={{ alignItems: 'center', display: 'flex', gap: '8px', justifyContent: 'space-between', marginBottom: '8px' }}>
+            <div style={{ color: pressColor, fontSize: '11px', fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+              Press Assignment
+            </div>
+            <StatusPill color={pressColor}>
+              {pressLabel}{pressSource === 'manual' ? ' · Manual' : pressSource === 'auto' ? ' · Auto' : ''}
+            </StatusPill>
+          </div>
+          <div style={{ color: COLORS.muted, fontSize: '12px', lineHeight: 1.4, marginBottom: '10px' }}>
+            {isSplitPressJob
+              ? `Split job — this card is the ${pressLabel} half${splitPartnerLabel ? ` (other half is in ${splitPartnerLabel})` : ''}. Both halves recombine once both reach Quality Control or later.`
+              : isRecombinedPressJob
+                ? 'Recombined job — both Finebilt and Warmtone halves reached Quality Control or later.'
+                : pressMachine === 'both'
+                  ? 'Multi-variant job using both presses — stays combined in Pre-Production and splits into Finebilt & Warmtone cards at Press Queue.'
+                  : 'Auto rule: splatter & glitter (any qty) or ≤250 → Finebilt · over 250 → Warmtone.'}
+          </div>
+          <div style={{ display: 'grid', gap: '8px', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+            {([
+              { id: null, label: 'Auto', color: COLORS.text },
+              { id: 'finebilt' as const, label: 'Finebilt', color: PRESS_MACHINE_COLORS.finebilt },
+              { id: 'warmtone' as const, label: 'Warmtone', color: PRESS_MACHINE_COLORS.warmtone },
+            ]).map(option => {
+              const active = option.id === null
+                ? pressSource !== 'manual'
+                : pressSource === 'manual' && pressOverride === option.id;
+              return (
+                <button
+                  key={option.label}
+                  type="button"
+                  disabled={savingPress || active}
+                  onClick={() => void changePressMachine(option.id)}
+                  style={{
+                    background: active ? `${option.color}28` : COLORS.panel,
+                    border: `1px solid ${active ? option.color : COLORS.border}`,
+                    borderRadius: '7px',
+                    color: active ? option.color : COLORS.muted,
+                    cursor: savingPress || active ? 'default' : 'pointer',
+                    fontSize: '13px',
+                    fontWeight: 900,
+                    padding: '9px 8px',
+                  }}
+                >
+                  {savingPress && !active ? '...' : option.label}
+                </button>
+              );
+            })}
+          </div>
+          {pressError && (
+            <div style={{ color: COLORS.red, fontSize: '12px', marginTop: '8px' }}>{pressError}</div>
+          )}
+        </div>
 
         <QuickBooksInvoicePanel
           job={job}
@@ -2818,27 +3073,41 @@ function JobDrawer({
               Press Variants
             </div>
             <div style={{ display: 'grid', gap: '8px' }}>
-              {variants.map((variant, index) => (
-                <div
-                  key={`${variant.airtable_record_id || index}-${variant.colors}-${variant.quantity}`}
-                  style={{
-                    background: '#0E1711',
-                    border: `1px solid ${meta.color}33`,
-                    borderRadius: '8px',
-                    padding: '10px 12px',
-                  }}
-                >
-                  <div style={{ color: COLORS.text, fontSize: '14px', fontWeight: 800 }}>
-                    {variant.colors || 'Color TBD'}
-                    {variant.quantity ? ` · ${variant.quantity}` : ''}
-                  </div>
-                  {variant.run_label && (
-                    <div style={{ color: COLORS.muted, fontSize: '12px', marginTop: '4px' }}>
-                      {variant.run_label}
+              {variants.map((variant, index) => {
+                const variantPress = (
+                  variant.press_machine === 'finebilt' ||
+                  variant.press_machine === 'warmtone' ||
+                  variant.press_machine === 'unassigned'
+                ) ? (variant.press_machine as PressMachineDisplay) : undefined;
+                return (
+                  <div
+                    key={`${variant.airtable_record_id || index}-${variant.colors}-${variant.quantity}`}
+                    style={{
+                      background: '#0E1711',
+                      border: `1px solid ${meta.color}33`,
+                      borderRadius: '8px',
+                      padding: '10px 12px',
+                    }}
+                  >
+                    <div style={{ alignItems: 'center', display: 'flex', gap: '8px', justifyContent: 'space-between' }}>
+                      <div style={{ color: COLORS.text, fontSize: '14px', fontWeight: 800 }}>
+                        {variant.colors || 'Color TBD'}
+                        {variant.quantity ? ` · ${variant.quantity}` : ''}
+                      </div>
+                      {variantPress && (
+                        <StatusPill color={PRESS_MACHINE_COLORS[variantPress]}>
+                          {PRESS_MACHINE_LABELS[variantPress]}
+                        </StatusPill>
+                      )}
                     </div>
-                  )}
-                </div>
-              ))}
+                    {variant.run_label && (
+                      <div style={{ color: COLORS.muted, fontSize: '12px', marginTop: '4px' }}>
+                        {variant.run_label}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
@@ -3811,13 +4080,27 @@ export default function DashboardClient({ jobs: initialJobs, readOnly = false }:
       const pressChanged =
         displayedRecordsPressed(current) !== displayedRecordsPressed(next) ||
         jobQuantity(current) !== jobQuantity(next) ||
-        stationOf(current) !== stationOf(next);
+        stationOf(current) !== stationOf(next) ||
+        jobPressMachine(current) !== jobPressMachine(next) ||
+        value(current, ['press_machine_source', 'press_override']) !== value(next, ['press_machine_source', 'press_override']) ||
+        Boolean(current.press_split) !== Boolean(next.press_split);
       if (!pressChanged) return current;
       return {
         ...current,
         quantity: next.quantity,
         Quantity: next.Quantity,
         stage: next.stage,
+        press_machine: next.press_machine,
+        press_machine_source: next.press_machine_source,
+        press_auto_machine: next.press_auto_machine,
+        press_override: next.press_override,
+        press_split: next.press_split,
+        press_split_role: next.press_split_role,
+        press_split_partner_stage: next.press_split_partner_stage,
+        press_recombined: next.press_recombined,
+        variants: next.variants,
+        dash_notes: next.dash_notes,
+        'Dash Notes': next['Dash Notes'],
         records_pressed_total: next.records_pressed_total,
         records_pressed_source: next.records_pressed_source,
         records_pressed_from_logs: next.records_pressed_from_logs,
@@ -4222,13 +4505,53 @@ export default function DashboardClient({ jobs: initialJobs, readOnly = false }:
     setError('');
   };
 
+  const savePressMachine = async (job: Job, machine: PressMachine | null) => {
+    if (readOnly) return;
+    const key = jobKey(job);
+    const response = await persistPressOverride(job, machine);
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.error || `Airtable press assignment save failed (${response.status})`);
+    }
+
+    const rawDashNotes = value(job, ['dash_notes', 'Dash Notes', 'Dashboard Notes']);
+    const nextDashNotes = withPressOverrideMarker(rawDashNotes, machine);
+    const autoMachineRaw = value(job, ['press_auto_machine']).toLowerCase();
+    const autoMachine: PressMachineDisplay =
+      autoMachineRaw === 'finebilt' || autoMachineRaw === 'warmtone' || autoMachineRaw === 'both' || autoMachineRaw === 'unassigned'
+        ? autoMachineRaw
+        : (effectivePressMachineForRow({ ...job, dash_notes: nextDashNotes, 'Dash Notes': nextDashNotes } as Record<string, unknown>).autoMachine ?? 'unassigned');
+    const nextPressMachine: PressMachineDisplay = machine ?? autoMachine;
+    const nextPressSource = machine ? 'manual' : (autoMachine === 'unassigned' ? 'unassigned' : 'auto');
+
+    const updateJob = (candidate: Job) => (
+      jobKey(candidate) === key
+        ? {
+            ...candidate,
+            dash_notes: nextDashNotes,
+            'Dash Notes': nextDashNotes,
+            press_machine: nextPressMachine,
+            press_machine_source: nextPressSource,
+            press_override: machine ?? '',
+          }
+        : candidate
+    );
+    patchJobs(updateJob);
+    setSelectedJob(current => current && jobKey(current) === key ? updateJob(current) : current);
+    setError('');
+    void refreshJobsRef.current({ silent: true });
+  };
+
   const splitJob = async (job: Job, payload: { stage: Station; quantity: string }) => {
     if (readOnly) return;
     const key = jobKey(job);
     const response = await fetch(`/api/jobs/${encodeURIComponent(key)}/split`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        ...payload,
+        stage: airtableStageForStation(payload.stage),
+      }),
     });
 
     const body = await response.json().catch(() => ({}));
@@ -4510,7 +4833,7 @@ export default function DashboardClient({ jobs: initialJobs, readOnly = false }:
         gap: isMobile ? '8px' : '10px',
         gridAutoColumns: isMobile ? '118px' : undefined,
         gridAutoFlow: isMobile ? 'column' : undefined,
-        gridTemplateColumns: isMobile ? undefined : 'repeat(7, minmax(0, 1fr))',
+        gridTemplateColumns: isMobile ? undefined : `repeat(${STATIONS.length}, minmax(0, 1fr))`,
         margin: '0 auto 16px',
         maxWidth: '1920px',
         overflowX: isMobile ? 'auto' : undefined,
@@ -4586,6 +4909,7 @@ export default function DashboardClient({ jobs: initialJobs, readOnly = false }:
           onJobOpen={readOnly ? () => {} : setSelectedJob}
           onError={setError}
           onBusyChange={readOnly ? undefined : setSyncBusy}
+          onRefreshNeeded={readOnly ? undefined : () => void refreshJobsRef.current({ silent: true })}
           isMobile={isMobile}
           readOnly={readOnly}
         />
@@ -4601,6 +4925,7 @@ export default function DashboardClient({ jobs: initialJobs, readOnly = false }:
           onClose={() => setSelectedJob(null)}
           onDashNotesSave={saveDashNotes}
           onRushToggle={toggleRushOrder}
+          onPressMachineChange={savePressMachine}
           onStageSpanSave={saveStageSpan}
           onSplitJob={splitJob}
           onRecordsPressedSave={saveRecordsPressed}

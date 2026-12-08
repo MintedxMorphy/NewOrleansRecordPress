@@ -359,7 +359,12 @@ function financePayload(
   });
   return withVendor.map(job => {
     const key = jobDetailKey(job);
-    const link = persistedLinks.get(key);
+    const fallbackIds = [
+      ...(Array.isArray(job.merged_record_ids) ? job.merged_record_ids : []),
+      ...(Array.isArray(job.press_split_record_ids) ? job.press_split_record_ids : []),
+    ].map(id => stringValue(id)).filter(Boolean);
+    const link = persistedLinks.get(key)
+      || fallbackIds.map(id => persistedLinks.get(id)).find(Boolean);
     return {
       detail_key: key,
       pnl: buildJobPnl(job, link?.invoices || []),

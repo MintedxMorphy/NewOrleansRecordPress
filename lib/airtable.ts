@@ -1,4 +1,5 @@
 import type { NORPJob } from './norp-sheet';
+import { withPressOverrideMarker, type PressMachine } from './press-machine';
 
 const AIRTABLE_API_URL = 'https://api.airtable.com/v0';
 
@@ -448,6 +449,7 @@ function inferStage(fields: Record<string, unknown>) {
 function normalizeStage(stage: string) {
   const value = stage.trim().toLowerCase().replace(/[\s-]+/g, '_');
   if (value === 'preproduction' || value === 'pre_prod' || value === 'quote' || value === 'deposit' || value === 'plates') return 'pre_production';
+  if (value === 'press_queue_finebilt' || value === 'press_queue_warmtone' || value === 'finebilt_queue' || value === 'warmtone_queue') return 'press_queue';
   if (value === 'press' || value === 'pressing' || value === 'now_pressing') return 'now_pressing';
   if (value === 'test_press' || value === 'test_presses' || value === 'test_pressings' || value === 'test_pressing' || value === 'approved') return 'press_queue';
   if (value === 'qc' || value === 'quality' || value === 'quality_control') return 'quality_control';
@@ -459,9 +461,10 @@ function normalizeStage(stage: string) {
 }
 
 function stageForAirtable(stage: string) {
+  const normalized = normalizeStage(stage);
   const mode = process.env.AIRTABLE_STAGE_WRITE_MODE || 'label';
-  if (mode === 'key') return stage;
-  return STAGE_LABELS[stage] || stage;
+  if (mode === 'key') return normalized;
+  return STAGE_LABELS[normalized] || STAGE_LABELS[stage] || stage;
 }
 
 function choiceKey(value = '') {
@@ -1105,6 +1108,32 @@ export async function updateAirtableJobDashNotes(jobId: string, dashNotes: strin
   if (!res.ok) {
     throw new Error(data.error?.message || `Airtable dash notes update failed (${res.status})`);
   }
+}
+
+export async function updateAirtableJobPressOverride(jobId: string, machine: PressMachine | null) {
+  const recordId = await findAirtableRecordId(jobId);
+  if (!recordId) throw new Error(`Airtable job not found: ${jobId}`);
+
+  const record = await getAirtableRecord(recordId);
+  const currentNotes = field(record.fields, [airtableDashNotesField(), ...FIELD_ALIASES.dash_notes]);
+  const nextNotes = withPressOverrideMarker(currentNotes, machine);
+
+  const res = await airtableFetch(tableUrl(`/${encodeURIComponent(recordId)}`), {
+    method: 'PATCH',
+    headers: airtableHeaders(),
+    body: JSON.stringify({
+      fields: {
+        [airtableDashNotesField()]: nextNotes,
+      },
+    }),
+  });
+  const data = await res.json() as { error?: { message?: string } };
+
+  if (!res.ok) {
+    throw new Error(data.error?.message || `Airtable press override update failed (${res.status})`);
+  }
+
+  return nextNotes;
 }
 
 export async function updateAirtableJobRecordsPressed(jobId: string, recordsPressed: number | null) {
