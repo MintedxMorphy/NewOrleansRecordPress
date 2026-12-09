@@ -1025,9 +1025,25 @@ function sortJobs(jobs: Job[]) {
   });
 }
 
+function preProductionTpTier(job: Job) {
+  const status = jobTestPressing(job).status;
+  if (status === 'needs_pressing') return 0;
+  if (status === 'waiting_approval') return 1;
+  return 2;
+}
+
+function comparePreProductionJobs(a: Job, b: Job) {
+  const tierDiff = preProductionTpTier(a) - preProductionTpTier(b);
+  if (tierDiff !== 0) return tierDiff;
+  const orderDiff = dashboardOrder(a) - dashboardOrder(b);
+  if (orderDiff !== 0) return orderDiff;
+  return value(a, ['customer', 'matrix']).localeCompare(value(b, ['customer', 'matrix']));
+}
+
 function stationJobs(jobs: Job[], station: Station) {
   const filtered = jobs.filter(job => stationOf(job) === station);
   if (isPressQueueStation(station)) return [...filtered].sort(comparePressQueueJobs);
+  if (station === 'pre_production') return [...filtered].sort(comparePreProductionJobs);
   return sortJobs(filtered);
 }
 
@@ -1104,6 +1120,7 @@ function stageSpanForJob(job: Job) {
 function stationVisualJobs(jobs: Job[], station: Station) {
   const filtered = jobs.filter(job => stageSpanForJob(job).includes(station));
   if (isPressQueueStation(station)) return [...filtered].sort(comparePressQueueJobs);
+  if (station === 'pre_production') return [...filtered].sort(comparePreProductionJobs);
   return sortJobs(filtered);
 }
 
@@ -1158,7 +1175,9 @@ function estimateCardHeight(job: Job) {
   const quantity = numericValue(value(job, ['quantity', 'Quantity', 'Qty', 'Run Size']));
   const shipments = jobShipments(job);
   const stretched = stageSpanForJob(job).length > 1;
+  const tpStatus = jobTestPressing(job).status;
   let height = 128;
+  if (tpStatus === 'needs_pressing' || tpStatus === 'waiting_approval') height += 36;
   if (stretched) height += 10;
   if (notes || dashNotes) height += 44;
   if (shipments.length) height += 32;
@@ -1181,12 +1200,18 @@ function layoutBoard(jobs: Job[], heightByKey: Record<string, number> = {}): Boa
         ? STATIONS.indexOf(span[span.length - 1])
         : startIndex;
       const key = jobKey(job);
+      const jobStation = stationOf(job);
+      const sort = isPressQueueStation(jobStation) && !stretched
+        ? pressQueueSortKey(job)
+        : jobStation === 'pre_production' && !stretched
+          ? preProductionTpTier(job) * 1_000_000_000 + dashboardOrder(job)
+          : dashboardOrder(job);
       return {
         id: key,
         start: startIndex,
         end: endIndex,
         height: heightByKey[key] || estimateCardHeight(job),
-        sort: isPressQueueStation(stationOf(job)) && !stretched ? pressQueueSortKey(job) : dashboardOrder(job),
+        sort,
         tiebreak: key,
         job,
         stretched,
@@ -1582,14 +1607,21 @@ function JobCard({
     : undefined;
   const splitPartnerLabel = splitPartnerStation ? STATION_META[splitPartnerStation].shortLabel : '';
   const tp = jobTestPressing(job);
-  const showTpBadge =
-    tp.status === 'needs_pressing'
-    || tp.status === 'waiting_approval'
-    || (tp.status === 'approved' && (station === 'pre_production' || isPressQueueStation(station) || station === 'now_pressing'));
+  const showTpBanner = tp.status === 'needs_pressing' || tp.status === 'waiting_approval';
+  const showTpApprovedPill =
+    tp.status === 'approved'
+    && (station === 'pre_production' || isPressQueueStation(station) || station === 'now_pressing');
   const tpBadgeColor =
     tp.status === 'needs_pressing' || tp.status === 'waiting_approval' || tp.status === 'approved'
       ? TP_STATUS_COLORS[tp.status]
       : COLORS.muted;
+  const cardAccentColor = rushed
+    ? COLORS.red
+    : tp.status === 'needs_pressing'
+      ? TP_STATUS_COLORS.needs_pressing
+      : tp.status === 'waiting_approval'
+        ? TP_STATUS_COLORS.waiting_approval
+        : meta.color;
   const artReady = job.art_received === true || job.art_received === 'true';
   const canComplete = !readOnly && station === 'shipping' && Boolean(onComplete);
   const completeColor = COLORS.red;
@@ -1606,14 +1638,18 @@ function JobCard({
       style={{
         background: rushed
           ? `linear-gradient(135deg, ${COLORS.red}24 0%, ${COLORS.card} 52%, ${COLORS.red}14 100%)`
-          : isStretched ? `linear-gradient(135deg, ${meta.color}18 0%, ${COLORS.card} 35%, ${COLORS.card} 100%)` : COLORS.card,
-        border: `1px solid ${rushed ? `${COLORS.red}88` : COLORS.border}`,
-        borderLeft: `4px solid ${rushed ? COLORS.red : meta.color}`,
+          : tp.status === 'needs_pressing'
+            ? `linear-gradient(135deg, ${TP_STATUS_COLORS.needs_pressing}1F 0%, ${COLORS.card} 48%, ${COLORS.card} 100%)`
+            : isStretched ? `linear-gradient(135deg, ${meta.color}18 0%, ${COLORS.card} 35%, ${COLORS.card} 100%)` : COLORS.card,
+        border: `1px solid ${rushed ? `${COLORS.red}88` : tp.status === 'needs_pressing' ? `${TP_STATUS_COLORS.needs_pressing}77` : COLORS.border}`,
+        borderLeft: `4px solid ${cardAccentColor}`,
         borderRadius: '8px',
         boxSizing: 'border-box',
         boxShadow: rushed
           ? `0 0 0 1px ${COLORS.red}33, 0 12px 30px #00000055`
-          : isStretched ? `0 0 0 1px ${meta.color}33, 0 12px 30px #00000066` : station === 'now_pressing' ? `0 0 0 1px ${meta.color}44, 0 12px 30px #00000055` : '0 8px 18px #00000035',
+          : tp.status === 'needs_pressing'
+            ? `0 0 0 1px ${TP_STATUS_COLORS.needs_pressing}28, 0 10px 24px #00000045`
+            : isStretched ? `0 0 0 1px ${meta.color}33, 0 12px 30px #00000066` : station === 'now_pressing' ? `0 0 0 1px ${meta.color}44, 0 12px 30px #00000055` : '0 8px 18px #00000035',
         cursor: readOnly ? 'default' : 'pointer',
         marginBottom: '8px',
         padding: compact ? '13px' : '10px',
@@ -1622,10 +1658,10 @@ function JobCard({
         width: '100%',
         zIndex: isStretched ? 8 : 1,
       }}
-      onMouseEnter={e => (e.currentTarget.style.borderColor = rushed ? COLORS.red : meta.color)}
+      onMouseEnter={e => (e.currentTarget.style.borderColor = cardAccentColor)}
       onMouseLeave={e => {
-        e.currentTarget.style.borderColor = rushed ? `${COLORS.red}88` : COLORS.border;
-        e.currentTarget.style.borderLeftColor = rushed ? COLORS.red : meta.color;
+        e.currentTarget.style.borderColor = rushed ? `${COLORS.red}88` : tp.status === 'needs_pressing' ? `${TP_STATUS_COLORS.needs_pressing}77` : COLORS.border;
+        e.currentTarget.style.borderLeftColor = cardAccentColor;
       }}
     >
       {queueRank && (
@@ -1653,6 +1689,37 @@ function JobCard({
         </div>
       )}
 
+      {showTpBanner && tp.label && (
+        <div style={{
+          alignItems: 'center',
+          background: tp.status === 'needs_pressing' ? `${TP_STATUS_COLORS.needs_pressing}2E` : `${TP_STATUS_COLORS.waiting_approval}24`,
+          border: `1px solid ${tpBadgeColor}AA`,
+          borderRadius: '6px',
+          color: tp.status === 'needs_pressing' ? '#FFE082' : '#E2C8FF',
+          display: 'flex',
+          fontSize: compact ? '13px' : '12px',
+          fontWeight: 950,
+          gap: '6px',
+          justifyContent: 'space-between',
+          letterSpacing: '0.05em',
+          marginBottom: '8px',
+          padding: '6px 9px',
+          textTransform: 'uppercase',
+        }}>
+          <span>{tp.label}</span>
+          {tp.status === 'needs_pressing' && (
+            <span style={{ color: TP_STATUS_COLORS.needs_pressing, fontSize: '10px', fontWeight: 900 }}>
+              Stampers Ready
+            </span>
+          )}
+          {tp.status === 'waiting_approval' && tp.count && (
+            <span style={{ color: TP_STATUS_COLORS.waiting_approval, fontSize: '10px', fontWeight: 900 }}>
+              {tp.count} TP{tp.count === 1 ? '' : 's'} Sent
+            </span>
+          )}
+        </div>
+      )}
+
       <div style={{ paddingRight: queueRank ? '42px' : undefined }}>
         <div>
           <div style={{ color: COLORS.text, fontSize: compact ? '20px' : '18px', fontWeight: 850, lineHeight: 1.18 }}>
@@ -1669,9 +1736,9 @@ function JobCard({
           <StatusPill color={pressColor}>
             {pressLabel}{pressIsManual ? ' · Manual' : ''}
           </StatusPill>
-          {showTpBadge && tp.label && (
-            <StatusPill color={tpBadgeColor}>
-              {tp.label}
+          {showTpApprovedPill && (
+            <StatusPill color={TP_STATUS_COLORS.approved}>
+              TP Approved
             </StatusPill>
           )}
           {isSplitPressJob && (
