@@ -1,5 +1,6 @@
 import type { NORPJob } from './norp-sheet';
 import { withPressOverrideMarker, type PressMachine } from './press-machine';
+import { isYesValue } from './test-pressings';
 
 const AIRTABLE_API_URL = 'https://api.airtable.com/v0';
 
@@ -26,8 +27,9 @@ const FIELD_ALIASES: Record<string, string[]> = {
   speed: ['Speed', 'RPM'],
   lacquer: ['Lacquer', 'Lacquer Ordered', 'Lacquer Date'],
   stampers: ['Stampers', 'Stampers Done', 'Plates', 'Plating'],
-  test_pressings_sent: ['Test Pressings Sent', 'Test pressings', 'Sent?', 'TP Sent', 'TPs Sent'],
-  test_pressings_approved: ['Test Pressings Approved', 'approved?', 'TP Approved', 'TPs Approved'],
+  test_pressings_count: ['Test pressings', 'Test pressing', 'Test Pressings', 'Test Pressing', 'TP Qty', 'TP Count'],
+  test_pressings_sent: ['Sent?', 'Test Pressings Sent', 'TP Sent', 'TPs Sent'],
+  test_pressings_approved: ['approved?', 'Approved?', 'Test Pressings Approved', 'TP Approved', 'TPs Approved'],
   labels_arrived: ['Labels Arrived', 'center labels', 'arrived?', 'Labels'],
   sleeves_arrived: ['Sleeves Arrived', 'Inner sleeves', 'arrived? 2', 'Sleeves'],
   jackets_arrived: ['Jackets Arrived', 'Jackets', 'arrived? 3'],
@@ -418,8 +420,15 @@ function readyForPressQueue(fields: Record<string, unknown>) {
 }
 
 function inferStage(fields: Record<string, unknown>) {
+  const approved = isYesValue(field(fields, FIELD_ALIASES.test_pressings_approved));
   const explicitStage = field(fields, FIELD_ALIASES.stage);
-  if (explicitStage) return normalizeStage(explicitStage);
+  if (explicitStage) {
+    const normalized = normalizeStage(explicitStage);
+    // Once test pressings are marked approved in Airtable, automatically move
+    // jobs out of Pre-Production into the appropriate Press Queue column.
+    if (normalized === 'pre_production' && approved) return 'press_queue';
+    return normalized;
+  }
 
   const shipDate = field(fields, FIELD_ALIASES.ship_date);
   if (shipDate) return 'shipping';
@@ -430,18 +439,9 @@ function inferStage(fields: Record<string, unknown>) {
   if (isYes(jacketsArrived) && isYes(sleevesArrived) && isYes(labelsArrived)) return 'assembly';
   if (isYes(sleevesArrived) || isYes(labelsArrived)) return 'sleeving';
 
-  // Auto-placement uses Airtable's current production fields. Airtable is still
-  // fed by staff-maintained upstream Sheets/Drive docs, so this readiness check
-  // should be revisited if that upstream sync becomes automated.
-  if (readyForPressQueue(fields)) return 'press_queue';
-
-  const sent = field(fields, FIELD_ALIASES.test_pressings_sent);
-  if (hasValue(fields, ['Test pressings']) || isYes(sent)) return 'quality_control';
-
-  if (hasValue(fields, FIELD_ALIASES.stampers) || hasValue(fields, FIELD_ALIASES.lacquer)) return 'pre_production';
-
-  const deposit = field(fields, FIELD_ALIASES.deposit);
-  if (isYes(deposit)) return 'pre_production';
+  // Jobs remain in Pre-Production until test pressings are approved (or a
+  // staff member manually drags the card into a Press Queue column).
+  if (approved) return 'press_queue';
 
   return 'pre_production';
 }
@@ -575,6 +575,7 @@ function mapRecordToJob(record: AirtableRecord): NORPJob & { airtable_record_id:
     speed: field(fields, FIELD_ALIASES.speed),
     lacquer: field(fields, FIELD_ALIASES.lacquer),
     stampers: field(fields, FIELD_ALIASES.stampers),
+    test_pressings_count: field(fields, FIELD_ALIASES.test_pressings_count),
     test_pressings_sent: field(fields, FIELD_ALIASES.test_pressings_sent),
     test_pressings_approved: field(fields, FIELD_ALIASES.test_pressings_approved),
     labels_arrived: field(fields, FIELD_ALIASES.labels_arrived),
@@ -589,7 +590,13 @@ function mapRecordToJob(record: AirtableRecord): NORPJob & { airtable_record_id:
     due_date: field(fields, FIELD_ALIASES.due_date),
     due_note: field(fields, FIELD_ALIASES.due_note),
     stage: inferStage(fields),
-    stage_source: field(fields, FIELD_ALIASES.stage) ? 'airtable_dashboard_stage' : 'airtable_fields',
+    stage_source: (() => {
+      const explicitStage = field(fields, FIELD_ALIASES.stage);
+      const approved = isYesValue(field(fields, FIELD_ALIASES.test_pressings_approved));
+      if (!explicitStage) return 'airtable_fields';
+      if (normalizeStage(explicitStage) === 'pre_production' && approved) return 'airtable_fields';
+      return 'airtable_dashboard_stage';
+    })(),
     dashboard_order: field(fields, ['Dashboard Order', 'Sort Order', 'Order', 'Board Order']),
   };
 }

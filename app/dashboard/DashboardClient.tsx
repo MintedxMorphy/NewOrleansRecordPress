@@ -42,6 +42,10 @@ import {
   type PressMachine,
   type PressMachineDisplay,
 } from '@/lib/press-machine';
+import {
+  evaluateTestPressing,
+  type TestPressingStatus,
+} from '@/lib/test-pressings';
 
 type JobRecord = Record<string, string | number | boolean | null | undefined>;
 interface Job { [key: string]: string | number | boolean | string[] | JobRecord[] | Record<string, unknown> | undefined }
@@ -242,6 +246,16 @@ function jobPressMachine(job: Job): PressMachineDisplay {
   return evaluated.machine ?? 'unassigned';
 }
 
+function jobTestPressing(job: Job) {
+  return evaluateTestPressing(job as Record<string, unknown>, airtableStageForStation(stationOf(job)));
+}
+
+const TP_STATUS_COLORS: Record<'needs_pressing' | 'waiting_approval' | 'approved', string> = {
+  needs_pressing: '#FFB800',
+  waiting_approval: '#B781FF',
+  approved: '#00E86A',
+};
+
 function pressQueueStationForJob(job: Job): 'press_queue_finebilt' | 'press_queue_warmtone' {
   return jobPressMachine(job) === 'warmtone' ? 'press_queue_warmtone' : 'press_queue_finebilt';
 }
@@ -304,23 +318,32 @@ function pressBacklog(jobs: Job[]) {
 }
 
 function boardSyncSignature(jobs: Job[]) {
-  return jobs.map(job => [
-    jobKey(job),
-    stationOf(job),
-    jobPressMachine(job),
-    value(job, ['press_machine_source', 'press_override']),
-    job.press_split ? 'split' : '',
-    value(job, ['press_split_partner_stage']),
-    dashboardOrder(job),
-    value(job, ['quantity', 'Quantity', 'Qty', 'Run Size']),
-    displayedRecordsPressed(job),
-    value(job, ['records_pressed', 'Records Pressed']),
-    value(job, ['records_pressed_baseline_at']),
-    job.records_pressed_source || '',
-    job.press_log_count || '',
-    value(job, ['dash_notes', 'Dash Notes', 'Dashboard Notes']),
-    value(job, JOB_TITLE_KEYS),
-  ].join('\t')).join('\n');
+  return jobs.map(job => {
+    const tp = jobTestPressing(job);
+    return [
+      jobKey(job),
+      stationOf(job),
+      jobPressMachine(job),
+      value(job, ['press_machine_source', 'press_override']),
+      job.press_split ? 'split' : '',
+      value(job, ['press_split_partner_stage']),
+      tp.status,
+      tp.count ?? '',
+      value(job, ['stampers', 'Stampers']),
+      value(job, ['test_pressings_count', 'Test pressings']),
+      value(job, ['test_pressings_sent', 'Sent?']),
+      value(job, ['test_pressings_approved', 'approved?']),
+      dashboardOrder(job),
+      value(job, ['quantity', 'Quantity', 'Qty', 'Run Size']),
+      displayedRecordsPressed(job),
+      value(job, ['records_pressed', 'Records Pressed']),
+      value(job, ['records_pressed_baseline_at']),
+      job.records_pressed_source || '',
+      job.press_log_count || '',
+      value(job, ['dash_notes', 'Dash Notes', 'Dashboard Notes']),
+      value(job, JOB_TITLE_KEYS),
+    ].join('\t');
+  }).join('\n');
 }
 
 function recordsPressedSinceBaseline(job: Job) {
@@ -1234,6 +1257,7 @@ function searchableJobText(job: Job) {
     ].filter(Boolean).join(' '))
     .join(' ');
   const pressLabel = PRESS_MACHINE_LABELS[jobPressMachine(job)];
+  const tp = jobTestPressing(job);
 
   return [
     value(job, JOB_TITLE_KEYS),
@@ -1242,6 +1266,10 @@ function searchableJobText(job: Job) {
     value(job, ['quantity', 'Quantity', 'Qty', 'Run Size']),
     value(job, ['colors', 'Colors', 'color', 'Color', 'Vinyl Color']),
     pressLabel,
+    tp.label,
+    tp.status === 'needs_pressing' ? 'needs tp test pressing' : '',
+    tp.status === 'waiting_approval' ? 'tp waiting approval test pressing' : '',
+    tp.status === 'approved' ? 'tp approved test pressing' : '',
     job.press_split ? 'split' : '',
     variantText,
     value(job, ['notes', 'Notes', 'Project Notes', 'Production Notes']),
@@ -1553,6 +1581,15 @@ function JobCard({
       : (STATIONS.includes(splitPartnerRaw as Station) ? (splitPartnerRaw as Station) : undefined))
     : undefined;
   const splitPartnerLabel = splitPartnerStation ? STATION_META[splitPartnerStation].shortLabel : '';
+  const tp = jobTestPressing(job);
+  const showTpBadge =
+    tp.status === 'needs_pressing'
+    || tp.status === 'waiting_approval'
+    || (tp.status === 'approved' && (station === 'pre_production' || isPressQueueStation(station) || station === 'now_pressing'));
+  const tpBadgeColor =
+    tp.status === 'needs_pressing' || tp.status === 'waiting_approval' || tp.status === 'approved'
+      ? TP_STATUS_COLORS[tp.status]
+      : COLORS.muted;
   const artReady = job.art_received === true || job.art_received === 'true';
   const canComplete = !readOnly && station === 'shipping' && Boolean(onComplete);
   const completeColor = COLORS.red;
@@ -1632,6 +1669,11 @@ function JobCard({
           <StatusPill color={pressColor}>
             {pressLabel}{pressIsManual ? ' · Manual' : ''}
           </StatusPill>
+          {showTpBadge && tp.label && (
+            <StatusPill color={tpBadgeColor}>
+              {tp.label}
+            </StatusPill>
+          )}
           {isSplitPressJob && (
             <StatusPill color="#D8A8FF">
               Split{splitPartnerLabel ? ` · Other in ${splitPartnerLabel}` : ''}
@@ -2631,8 +2673,10 @@ function JobDrawer({
   }, [currentSpanStart, currentSpanEnd, job]);
 
   const variants = jobRecords(job.variants);
+  const tp = jobTestPressing(job);
   const details = [
     ['Station', jobStage === 'completed' ? 'Completed' : meta.label],
+    ['Test Pressing', tp.label],
     ['Run', runLabel],
     ['Customer', value(job, JOB_TITLE_KEYS)],
     ['Matrix', value(job, ['matrix', 'MATRIX', 'Matrix ID'])],
@@ -2642,7 +2686,8 @@ function JobDrawer({
     ['Speed', value(job, ['speed', 'SPEED'])],
     ['Lacquer', value(job, ['lacquer', 'Lacquer'])],
     ['Stampers', value(job, ['stampers', 'Stampers'])],
-    ['TP Sent', value(job, ['test_pressings_sent', 'Test pressings', 'Sent?'])],
+    ['TP Qty', value(job, ['test_pressings_count', 'Test pressings', 'Test pressing'])],
+    ['TP Sent', value(job, ['test_pressings_sent', 'Sent?'])],
     ['TP Approved', value(job, ['test_pressings_approved', 'approved?'])],
     ['Labels', value(job, ['labels_arrived', 'center labels'])],
     ['Sleeves', value(job, ['sleeves_arrived', 'Inner sleeves'])],
@@ -4018,6 +4063,7 @@ export default function DashboardClient({ jobs: initialJobs, readOnly = false }:
   const [error, setError] = useState('');
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [tpFilter, setTpFilter] = useState<'all' | 'needs_pressing' | 'waiting_approval' | 'approved'>('all');
   const [boardReady, setBoardReady] = useState(false);
   const isMobile = useMediaQuery('(max-width: 760px)');
   const isNarrowHeader = useMediaQuery('(max-width: 1280px)');
@@ -4415,12 +4461,24 @@ export default function DashboardClient({ jobs: initialJobs, readOnly = false }:
   }, [boardReady, readOnly]);
 
   const normalizedSearch = searchQuery.trim().toLowerCase();
+  const activeJobs = useMemo(() => jobs.filter(job => stationOf(job) !== 'completed'), [jobs]);
+  const tpCounts = useMemo(() => {
+    const summary = { needs_pressing: 0, waiting_approval: 0, approved: 0 };
+    for (const job of activeJobs) {
+      const status = jobTestPressing(job).status;
+      if (status === 'needs_pressing' || status === 'waiting_approval' || status === 'approved') {
+        summary[status] += 1;
+      }
+    }
+    return summary;
+  }, [activeJobs]);
   const visibleJobs = useMemo(() => (
-    normalizedSearch
-      ? jobs.filter(job => searchableJobText(job).includes(normalizedSearch))
-      : jobs
-  ), [jobs, normalizedSearch]);
-  const activeJobs = jobs.filter(job => stationOf(job) !== 'completed');
+    jobs.filter(job => {
+      if (tpFilter !== 'all' && jobTestPressing(job).status !== tpFilter) return false;
+      if (normalizedSearch && !searchableJobText(job).includes(normalizedSearch)) return false;
+      return true;
+    })
+  ), [jobs, normalizedSearch, tpFilter]);
   const visibleActiveJobs = visibleJobs.filter(job => stationOf(job) !== 'completed');
   const backlog = useMemo(() => pressBacklog(jobs), [jobs]);
   const counts = useMemo(() => Object.fromEntries(
@@ -4749,41 +4807,129 @@ export default function DashboardClient({ jobs: initialJobs, readOnly = false }:
         alignItems: isMobile ? 'stretch' : 'center',
         display: 'flex',
         flexDirection: isMobile ? 'column' : 'row',
+        flexWrap: isMobile ? 'nowrap' : 'wrap',
         gap: '10px',
         justifyContent: 'space-between',
         margin: '0 auto 14px',
         maxWidth: '1920px',
       }}>
-        <label style={{
-          alignItems: 'center',
-          background: COLORS.panel,
-          border: `1px solid ${COLORS.border}`,
-          borderRadius: '8px',
+        <div style={{
+          alignItems: isMobile ? 'stretch' : 'center',
           display: 'flex',
-          gap: '9px',
-          minHeight: '44px',
+          flex: '1 1 auto',
+          flexDirection: isMobile ? 'column' : 'row',
+          flexWrap: 'wrap',
+          gap: '10px',
           minWidth: 0,
-          padding: '0 12px',
-          width: isMobile ? '100%' : 'min(520px, 34vw)',
         }}>
-          <SearchCheck size={18} color={COLORS.muted} />
-          <input
-            value={searchQuery}
-            onChange={event => setSearchQuery(event.target.value)}
-            placeholder="Search jobs"
+          <label style={{
+            alignItems: 'center',
+            background: COLORS.panel,
+            border: `1px solid ${COLORS.border}`,
+            borderRadius: '8px',
+            display: 'flex',
+            gap: '9px',
+            minHeight: '44px',
+            minWidth: 0,
+            padding: '0 12px',
+            width: isMobile ? '100%' : 'min(420px, 30vw)',
+          }}>
+            <SearchCheck size={18} color={COLORS.muted} />
+            <input
+              value={searchQuery}
+              onChange={event => setSearchQuery(event.target.value)}
+              placeholder="Search jobs"
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: COLORS.text,
+                font: 'inherit',
+                fontSize: '15px',
+                minWidth: 0,
+                outline: 'none',
+                width: '100%',
+              }}
+            />
+          </label>
+          <div
+            role="group"
+            aria-label="Test pressing status filters"
             style={{
-              background: 'transparent',
-              border: 'none',
-              color: COLORS.text,
-              font: 'inherit',
-              fontSize: '15px',
-              minWidth: 0,
-              outline: 'none',
-              width: '100%',
+              alignItems: 'center',
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '8px',
             }}
-          />
-        </label>
-        {(normalizedSearch || (isMobile && !readOnly)) && (
+          >
+            {([
+              { id: 'needs_pressing' as const, label: 'Needs TPs', count: tpCounts.needs_pressing, color: TP_STATUS_COLORS.needs_pressing },
+              { id: 'waiting_approval' as const, label: 'TP Waiting Approval', count: tpCounts.waiting_approval, color: TP_STATUS_COLORS.waiting_approval },
+              { id: 'approved' as const, label: 'TP Approved', count: tpCounts.approved, color: TP_STATUS_COLORS.approved },
+            ]).map(chip => {
+              const active = tpFilter === chip.id;
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => setTpFilter(current => (current === chip.id ? 'all' : chip.id))}
+                  style={{
+                    alignItems: 'center',
+                    background: active ? `${chip.color}2A` : COLORS.panel,
+                    border: `1px solid ${active ? chip.color : `${chip.color}55`}`,
+                    borderRadius: '8px',
+                    color: active ? '#FFFFFF' : chip.color,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    font: 'inherit',
+                    fontSize: '13px',
+                    fontWeight: 850,
+                    gap: '7px',
+                    minHeight: '44px',
+                    padding: '0 12px',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <span>{chip.label}</span>
+                  <span style={{
+                    background: `${chip.color}26`,
+                    border: `1px solid ${chip.color}77`,
+                    borderRadius: '999px',
+                    color: chip.color,
+                    fontSize: '12px',
+                    fontWeight: 950,
+                    lineHeight: 1,
+                    minWidth: '22px',
+                    padding: '3px 6px',
+                    textAlign: 'center',
+                  }}>
+                    {chip.count}
+                  </span>
+                </button>
+              );
+            })}
+            {tpFilter !== 'all' && (
+              <button
+                type="button"
+                onClick={() => setTpFilter('all')}
+                style={{
+                  background: 'transparent',
+                  border: `1px solid ${COLORS.border}`,
+                  borderRadius: '8px',
+                  color: COLORS.muted,
+                  cursor: 'pointer',
+                  font: 'inherit',
+                  fontSize: '12px',
+                  fontWeight: 800,
+                  minHeight: '44px',
+                  padding: '0 10px',
+                }}
+              >
+                Show All
+              </button>
+            )}
+          </div>
+        </div>
+        {(normalizedSearch || tpFilter !== 'all' || (isMobile && !readOnly)) && (
         <div style={{
           alignItems: 'center',
           display: 'flex',
@@ -4791,8 +4937,8 @@ export default function DashboardClient({ jobs: initialJobs, readOnly = false }:
           justifyContent: isMobile ? 'space-between' : 'flex-end',
           width: isMobile ? '100%' : undefined,
         }}>
-          {normalizedSearch && (
-            <div style={{ color: COLORS.muted, fontSize: '13px' }}>
+          {(normalizedSearch || tpFilter !== 'all') && (
+            <div style={{ color: COLORS.muted, fontSize: '13px', whiteSpace: 'nowrap' }}>
               {visibleActiveJobs.length} shown
             </div>
           )}

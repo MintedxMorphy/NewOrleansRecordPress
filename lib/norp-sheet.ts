@@ -15,6 +15,7 @@ export interface NORPJob {
   speed: string;
   lacquer: string;
   stampers: string;
+  test_pressings_count?: string;
   test_pressings_sent: string;
   test_pressings_approved: string;
   labels_arrived: string;

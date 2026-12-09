@@ -10,6 +10,11 @@ import {
   type PressMachineDisplay,
   type PressMachineSource,
 } from './press-machine';
+import {
+  evaluateTestPressing,
+  isYesValue,
+  parseTestPressingCount,
+} from './test-pressings';
 
 const STAGE_RANK: Record<string, number> = {
   pre_production: 1,
@@ -154,15 +159,63 @@ function summarizeGroupPress(group: Array<Record<string, any>>): {
   };
 }
 
+function sharedTestPressingFields(group: Array<Record<string, any>>) {
+  const pickYesOrFirst = (keys: string[]) => {
+    const values = group
+      .map(row => keys.map(key => stringValue(row[key])).find(Boolean) || '')
+      .filter(Boolean);
+    return values.find(val => isYesValue(val)) || values[0] || '';
+  };
+
+  const countValues = group
+    .map(row => stringValue(row.test_pressings_count ?? row['Test pressings'] ?? row['Test pressing']))
+    .filter(Boolean);
+  const test_pressings_count =
+    countValues.find(val => parseTestPressingCount(val) !== null) || countValues[0] || '';
+
+  return {
+    stampers: pickYesOrFirst(['stampers', 'Stampers', 'Stampers Done', 'Plates', 'Plating']),
+    test_pressings_count,
+    test_pressings_sent: pickYesOrFirst(['test_pressings_sent', 'Sent?', 'Test Pressings Sent', 'TP Sent', 'TPs Sent']),
+    test_pressings_approved: pickYesOrFirst(['test_pressings_approved', 'approved?', 'Approved?', 'Test Pressings Approved', 'TP Approved', 'TPs Approved']),
+  };
+}
+
+function withTestPressingSummary<T extends Record<string, any>>(
+  job: T,
+  shared?: ReturnType<typeof sharedTestPressingFields>,
+) {
+  const merged = shared
+    ? {
+        ...job,
+        ...(shared.stampers ? { stampers: shared.stampers } : {}),
+        ...(shared.test_pressings_count ? { test_pressings_count: shared.test_pressings_count } : {}),
+        ...(shared.test_pressings_sent ? { test_pressings_sent: shared.test_pressings_sent } : {}),
+        ...(shared.test_pressings_approved ? { test_pressings_approved: shared.test_pressings_approved } : {}),
+      }
+    : job;
+  const summary = evaluateTestPressing(merged, merged.stage);
+  return {
+    ...merged,
+    tp_status: summary.status,
+    tp_count: summary.count !== null ? String(summary.count) : '',
+    tp_label: summary.label,
+  };
+}
+
 function enrichSingleJob<T extends Record<string, any>>(job: T) {
   const info = effectivePressMachineForRow(job);
-  return {
+  const stage = normalizeBoardStage(job.stage) === 'pre_production' && isYesValue(job.test_pressings_approved ?? job['approved?'])
+    ? 'press_queue'
+    : job.stage;
+  return withTestPressingSummary({
     ...job,
+    stage,
     press_machine: (info.machine ?? 'unassigned') as PressMachineDisplay,
     press_machine_source: info.source,
     press_auto_machine: (info.autoMachine ?? 'unassigned') as PressMachineDisplay,
     press_override: info.overrideMachine ?? '',
-  };
+  });
 }
 
 type MergeVariantOptions = {
@@ -272,11 +325,19 @@ export function dedupeBoardJobs<T extends Record<string, any>>(jobs: T[]) {
 
   const result: Array<Record<string, any>> = [];
 
-  for (const [groupKey, group] of groups.entries()) {
-    if (group.length === 1) {
-      result.push(enrichSingleJob(group[0]));
+  for (const [groupKey, rawGroup] of groups.entries()) {
+    if (rawGroup.length === 1) {
+      result.push(enrichSingleJob(rawGroup[0]));
       continue;
     }
+
+    const sharedTp = sharedTestPressingFields(rawGroup);
+    const groupApproved = isYesValue(sharedTp.test_pressings_approved);
+    const group = rawGroup.map(row => (
+      groupApproved && normalizeBoardStage(row.stage) === 'pre_production'
+        ? { ...row, stage: 'press_queue' }
+        : row
+    ));
 
     const signatures = new Set(group.map(variantSignature));
     const effectiveMachines = new Set(
@@ -290,13 +351,13 @@ export function dedupeBoardJobs<T extends Record<string, any>>(jobs: T[]) {
         .map(job => job.airtable_record_id)
         .filter((id): id is string => Boolean(id));
       const pressSummary = summarizeGroupPress(group);
-      result.push({
+      result.push(withTestPressingSummary({
         ...winner,
         ...(dueDate ? { due_date: dueDate } : {}),
         duplicate_count: group.length,
         ...(mergedRecordIds.length ? { merged_record_ids: mergedRecordIds } : {}),
         ...pressSummary,
-      });
+      }, sharedTp));
       continue;
     }
 
@@ -314,7 +375,7 @@ export function dedupeBoardJobs<T extends Record<string, any>>(jobs: T[]) {
 
     const needsBothMachines = finebiltRows.length > 0 && warmtoneRows.length > 0;
     if (!needsBothMachines) {
-      result.push(mergeVariantGroup(group));
+      result.push(withTestPressingSummary(mergeVariantGroup(group), sharedTp));
       continue;
     }
 
@@ -326,23 +387,23 @@ export function dedupeBoardJobs<T extends Record<string, any>>(jobs: T[]) {
 
     if (allPreProduction) {
       // Stay 1 combined card while in Pre-Production
-      result.push(mergeVariantGroup(group, {
+      result.push(withTestPressingSummary(mergeVariantGroup(group, {
         pressSplitEligible: true,
         pressSplitGroupKey: groupKey,
         pressSplitRecordIds: allRecordIds,
-      }));
+      }), sharedTp));
       continue;
     }
 
     if (allQcOrLater) {
       // Both halves reached QC or later: recombine into 1 card in the earliest column
       const earliest = earliestStage(group);
-      result.push(mergeVariantGroup(group, {
+      result.push(withTestPressingSummary(mergeVariantGroup(group, {
         stageOverride: earliest,
         pressRecombined: true,
         pressSplitGroupKey: groupKey,
         pressSplitRecordIds: allRecordIds,
-      }));
+      }), sharedTp));
       continue;
     }
 
@@ -356,7 +417,7 @@ export function dedupeBoardJobs<T extends Record<string, any>>(jobs: T[]) {
       warmtoneHalf.reduce((best, job) => betterJob(best, job), warmtoneHalf[0]).stage
     );
 
-    const finebiltCard = finebiltHalf.length === 1
+    const finebiltCard = withTestPressingSummary(finebiltHalf.length === 1
       ? {
           ...enrichSingleJob(finebiltHalf[0]),
           stage: finebiltWinnerStage,
@@ -375,9 +436,9 @@ export function dedupeBoardJobs<T extends Record<string, any>>(jobs: T[]) {
           pressSplitGroupKey: groupKey,
           pressSplitPartnerStage: warmtoneWinnerStage,
           pressSplitRecordIds: allRecordIds,
-        });
+        }), sharedTp);
 
-    const warmtoneCard = warmtoneHalf.length === 1
+    const warmtoneCard = withTestPressingSummary(warmtoneHalf.length === 1
       ? {
           ...enrichSingleJob(warmtoneHalf[0]),
           stage: warmtoneWinnerStage,
@@ -396,7 +457,7 @@ export function dedupeBoardJobs<T extends Record<string, any>>(jobs: T[]) {
           pressSplitGroupKey: groupKey,
           pressSplitPartnerStage: finebiltWinnerStage,
           pressSplitRecordIds: allRecordIds,
-        });
+        }), sharedTp);
 
     result.push(finebiltCard, warmtoneCard);
   }
