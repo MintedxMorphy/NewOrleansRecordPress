@@ -2,6 +2,7 @@ import { normalizeBoardStage } from './press-machine';
 
 export type TestPressingStatus =
   | 'needs_pressing'
+  | 'pressed'
   | 'waiting_approval'
   | 'approved'
   | 'waiting_stampers'
@@ -11,6 +12,7 @@ export type TestPressingSummary = {
   status: TestPressingStatus;
   count: number | null;
   stampersReceived: boolean;
+  pressed: boolean;
   sent: boolean;
   approved: boolean;
   label: string;
@@ -43,6 +45,7 @@ export function isYesValue(value: unknown): boolean {
     || /\bnot\s+yet\b/.test(normalized)
     || /\bnot\s+approved\b/.test(normalized)
     || /\bnot\s+sent\b/.test(normalized)
+    || /\bnot\s+pressed\b/.test(normalized)
     || /\bnot\s+received\b/.test(normalized)
   ) {
     return false;
@@ -54,7 +57,7 @@ export function isYesValue(value: unknown): boolean {
     || /^y[\s,/-]/.test(normalized)
     || normalized === 'true'
     || normalized === '1'
-    || /^(?:approved|sent|done|complete|completed|arrived|received)\b/.test(normalized)
+    || /^(?:approved|sent|pressed|done|complete|completed|arrived|received)\b/.test(normalized)
   );
 }
 
@@ -82,6 +85,9 @@ export function formatTestPressingLabel(status: TestPressingStatus, count: numbe
   if (status === 'needs_pressing' && count !== null && count > 0) {
     return `Press ${count} TP${count === 1 ? '' : 's'}`;
   }
+  if (status === 'pressed') {
+    return 'TPs Pressed';
+  }
   if (status === 'waiting_approval') {
     return 'TP Waiting Approval';
   }
@@ -100,11 +106,23 @@ export function evaluateTestPressing(
 ): TestPressingSummary {
   const stampersRaw = firstValue(row, ['stampers', 'Stampers', 'Stampers Done', 'Plates', 'Plating']);
   const countRaw = firstValue(row, ['test_pressings_count', 'Test pressings', 'Test pressing', 'Test Pressings', 'Test Pressing', 'TP Qty', 'TP Count']);
+  const pressedRaw = firstValue(row, [
+    'test_pressings_pressed',
+    'Test Pressings Pressed?',
+    'Test Pressings Pressed',
+    'Test Pressing Pressed?',
+    'Test Pressing Pressed',
+    'TPs Pressed?',
+    'TPs Pressed',
+    'TP Pressed?',
+    'TP Pressed',
+  ]);
   const sentRaw = firstValue(row, ['test_pressings_sent', 'Sent?', 'Test Pressings Sent', 'TP Sent', 'TPs Sent']);
   const approvedRaw = firstValue(row, ['test_pressings_approved', 'approved?', 'Approved?', 'Test Pressings Approved', 'TP Approved', 'TPs Approved']);
 
   const stampersReceived = isYesValue(stampersRaw);
   const count = parseTestPressingCount(countRaw);
+  const pressed = isYesValue(pressedRaw);
   const sent = isYesValue(sentRaw);
   const approved = isYesValue(approvedRaw);
   const normalizedStage = normalizeBoardStage(stageOverride ?? row.stage ?? row['Dashboard Stage']);
@@ -118,6 +136,8 @@ export function evaluateTestPressing(
     status = 'not_required';
   } else if (sent) {
     status = 'waiting_approval';
+  } else if (pressed) {
+    status = 'pressed';
   } else if (stampersReceived && count !== null && count > 0) {
     status = 'needs_pressing';
   } else if (count !== null && count > 0) {
@@ -130,6 +150,7 @@ export function evaluateTestPressing(
     status,
     count,
     stampersReceived,
+    pressed,
     sent,
     approved,
     label: formatTestPressingLabel(status, count),

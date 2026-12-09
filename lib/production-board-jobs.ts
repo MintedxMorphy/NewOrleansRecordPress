@@ -176,6 +176,17 @@ function sharedTestPressingFields(group: Array<Record<string, any>>) {
   return {
     stampers: pickYesOrFirst(['stampers', 'Stampers', 'Stampers Done', 'Plates', 'Plating']),
     test_pressings_count,
+    test_pressings_pressed: pickYesOrFirst([
+      'test_pressings_pressed',
+      'Test Pressings Pressed?',
+      'Test Pressings Pressed',
+      'Test Pressing Pressed?',
+      'Test Pressing Pressed',
+      'TPs Pressed?',
+      'TPs Pressed',
+      'TP Pressed?',
+      'TP Pressed',
+    ]),
     test_pressings_sent: pickYesOrFirst(['test_pressings_sent', 'Sent?', 'Test Pressings Sent', 'TP Sent', 'TPs Sent']),
     test_pressings_approved: pickYesOrFirst(['test_pressings_approved', 'approved?', 'Approved?', 'Test Pressings Approved', 'TP Approved', 'TPs Approved']),
   };
@@ -190,6 +201,7 @@ function withTestPressingSummary<T extends Record<string, any>>(
         ...job,
         ...(shared.stampers ? { stampers: shared.stampers } : {}),
         ...(shared.test_pressings_count ? { test_pressings_count: shared.test_pressings_count } : {}),
+        ...(shared.test_pressings_pressed ? { test_pressings_pressed: shared.test_pressings_pressed } : {}),
         ...(shared.test_pressings_sent ? { test_pressings_sent: shared.test_pressings_sent } : {}),
         ...(shared.test_pressings_approved ? { test_pressings_approved: shared.test_pressings_approved } : {}),
       }

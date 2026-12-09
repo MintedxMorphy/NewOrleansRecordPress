@@ -250,8 +250,9 @@ function jobTestPressing(job: Job) {
   return evaluateTestPressing(job as Record<string, unknown>, airtableStageForStation(stationOf(job)));
 }
 
-const TP_STATUS_COLORS: Record<'needs_pressing' | 'waiting_approval' | 'approved', string> = {
+const TP_STATUS_COLORS: Record<'needs_pressing' | 'pressed' | 'waiting_approval' | 'approved', string> = {
   needs_pressing: '#FFB800',
+  pressed: '#2DD4BF',
   waiting_approval: '#B781FF',
   approved: '#00E86A',
 };
@@ -331,6 +332,7 @@ function boardSyncSignature(jobs: Job[]) {
       tp.count ?? '',
       value(job, ['stampers', 'Stampers']),
       value(job, ['test_pressings_count', 'Test pressings']),
+      value(job, ['test_pressings_pressed', 'Test Pressings Pressed?']),
       value(job, ['test_pressings_sent', 'Sent?']),
       value(job, ['test_pressings_approved', 'approved?']),
       dashboardOrder(job),
@@ -1028,8 +1030,9 @@ function sortJobs(jobs: Job[]) {
 function preProductionTpTier(job: Job) {
   const status = jobTestPressing(job).status;
   if (status === 'needs_pressing') return 0;
-  if (status === 'waiting_approval') return 1;
-  return 2;
+  if (status === 'pressed') return 1;
+  if (status === 'waiting_approval') return 2;
+  return 3;
 }
 
 function comparePreProductionJobs(a: Job, b: Job) {
@@ -1177,7 +1180,7 @@ function estimateCardHeight(job: Job) {
   const stretched = stageSpanForJob(job).length > 1;
   const tpStatus = jobTestPressing(job).status;
   let height = 128;
-  if (tpStatus === 'needs_pressing' || tpStatus === 'waiting_approval') height += 36;
+  if (tpStatus === 'needs_pressing' || tpStatus === 'pressed' || tpStatus === 'waiting_approval') height += 36;
   if (stretched) height += 10;
   if (notes || dashNotes) height += 44;
   if (shipments.length) height += 32;
@@ -1293,6 +1296,7 @@ function searchableJobText(job: Job) {
     pressLabel,
     tp.label,
     tp.status === 'needs_pressing' ? 'needs tp test pressing' : '',
+    tp.status === 'pressed' ? 'tps pressed ready to send pat test pressing' : '',
     tp.status === 'waiting_approval' ? 'tp waiting approval test pressing' : '',
     tp.status === 'approved' ? 'tp approved test pressing' : '',
     job.press_split ? 'split' : '',
@@ -1607,21 +1611,23 @@ function JobCard({
     : undefined;
   const splitPartnerLabel = splitPartnerStation ? STATION_META[splitPartnerStation].shortLabel : '';
   const tp = jobTestPressing(job);
-  const showTpBanner = tp.status === 'needs_pressing' || tp.status === 'waiting_approval';
+  const showTpBanner = tp.status === 'needs_pressing' || tp.status === 'pressed' || tp.status === 'waiting_approval';
   const showTpApprovedPill =
     tp.status === 'approved'
     && (station === 'pre_production' || isPressQueueStation(station) || station === 'now_pressing');
   const tpBadgeColor =
-    tp.status === 'needs_pressing' || tp.status === 'waiting_approval' || tp.status === 'approved'
+    tp.status === 'needs_pressing' || tp.status === 'pressed' || tp.status === 'waiting_approval' || tp.status === 'approved'
       ? TP_STATUS_COLORS[tp.status]
       : COLORS.muted;
   const cardAccentColor = rushed
     ? COLORS.red
     : tp.status === 'needs_pressing'
       ? TP_STATUS_COLORS.needs_pressing
-      : tp.status === 'waiting_approval'
-        ? TP_STATUS_COLORS.waiting_approval
-        : meta.color;
+      : tp.status === 'pressed'
+        ? TP_STATUS_COLORS.pressed
+        : tp.status === 'waiting_approval'
+          ? TP_STATUS_COLORS.waiting_approval
+          : meta.color;
   const artReady = job.art_received === true || job.art_received === 'true';
   const canComplete = !readOnly && station === 'shipping' && Boolean(onComplete);
   const completeColor = COLORS.red;
@@ -1692,10 +1698,18 @@ function JobCard({
       {showTpBanner && tp.label && (
         <div style={{
           alignItems: 'center',
-          background: tp.status === 'needs_pressing' ? `${TP_STATUS_COLORS.needs_pressing}2E` : `${TP_STATUS_COLORS.waiting_approval}24`,
+          background: tp.status === 'needs_pressing'
+            ? `${TP_STATUS_COLORS.needs_pressing}2E`
+            : tp.status === 'pressed'
+              ? `${TP_STATUS_COLORS.pressed}24`
+              : `${TP_STATUS_COLORS.waiting_approval}24`,
           border: `1px solid ${tpBadgeColor}AA`,
           borderRadius: '6px',
-          color: tp.status === 'needs_pressing' ? '#FFE082' : '#E2C8FF',
+          color: tp.status === 'needs_pressing'
+            ? '#FFE082'
+            : tp.status === 'pressed'
+              ? '#99F6E4'
+              : '#E2C8FF',
           display: 'flex',
           fontSize: compact ? '13px' : '12px',
           fontWeight: 950,
@@ -1710,6 +1724,11 @@ function JobCard({
           {tp.status === 'needs_pressing' && (
             <span style={{ color: TP_STATUS_COLORS.needs_pressing, fontSize: '10px', fontWeight: 900 }}>
               Stampers Ready
+            </span>
+          )}
+          {tp.status === 'pressed' && (
+            <span style={{ color: TP_STATUS_COLORS.pressed, fontSize: '10px', fontWeight: 900 }}>
+              {tp.count ? `${tp.count} TP${tp.count === 1 ? '' : 's'} · ` : ''}Ready to Send
             </span>
           )}
           {tp.status === 'waiting_approval' && tp.count && (
@@ -2652,6 +2671,7 @@ function JobDrawer({
   onDashNotesSave,
   onRushToggle,
   onPressMachineChange,
+  onTestPressingsPressedChange,
   onStageSpanSave,
   onSplitJob,
   onRecordsPressedSave,
@@ -2665,6 +2685,7 @@ function JobDrawer({
   onDashNotesSave: (job: Job, dashNotes: string) => Promise<void>;
   onRushToggle: (job: Job, rushed: boolean) => Promise<void>;
   onPressMachineChange: (job: Job, machine: PressMachine | null) => Promise<void>;
+  onTestPressingsPressedChange: (job: Job, pressed: boolean) => Promise<void>;
   onStageSpanSave: (job: Job, span: Station[]) => Promise<void>;
   onSplitJob: (job: Job, payload: { stage: Station; quantity: string }) => Promise<void>;
   onRecordsPressedSave: (job: Job, recordsPressed: number | null) => Promise<void>;
@@ -2702,6 +2723,8 @@ function JobDrawer({
   const [savingRush, setSavingRush] = useState(false);
   const [savingPress, setSavingPress] = useState(false);
   const [pressError, setPressError] = useState('');
+  const [savingTpPressed, setSavingTpPressed] = useState(false);
+  const [tpPressedError, setTpPressedError] = useState('');
   const [spanStart, setSpanStart] = useState<Station>(currentSpanStart);
   const [spanEnd, setSpanEnd] = useState<Station>(currentSpanEnd);
   const [savingSpan, setSavingSpan] = useState(false);
@@ -2754,6 +2777,7 @@ function JobDrawer({
     ['Lacquer', value(job, ['lacquer', 'Lacquer'])],
     ['Stampers', value(job, ['stampers', 'Stampers'])],
     ['TP Qty', value(job, ['test_pressings_count', 'Test pressings', 'Test pressing'])],
+    ['TP Pressed', value(job, ['test_pressings_pressed', 'Test Pressings Pressed?'])],
     ['TP Sent', value(job, ['test_pressings_sent', 'Sent?'])],
     ['TP Approved', value(job, ['test_pressings_approved', 'approved?'])],
     ['Labels', value(job, ['labels_arrived', 'center labels'])],
@@ -2803,6 +2827,18 @@ function JobDrawer({
       setPressError(error instanceof Error ? error.message : String(error));
     } finally {
       setSavingPress(false);
+    }
+  };
+
+  const changeTpPressed = async (pressed: boolean) => {
+    setSavingTpPressed(true);
+    setTpPressedError('');
+    try {
+      await onTestPressingsPressedChange(job, pressed);
+    } catch (error) {
+      setTpPressedError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setSavingTpPressed(false);
     }
   };
   const saveStageSpan = async (span: Station[]) => {
@@ -2903,6 +2939,75 @@ function JobDrawer({
         >
           {savingRush ? 'Saving Rush...' : rushed ? 'Rush Order On' : 'Rush Order'}
         </button>
+
+        {jobStage === 'pre_production' && (tp.status === 'needs_pressing' || tp.status === 'pressed') && (
+          <div style={{
+            background: COLORS.card,
+            border: `1px solid ${(tp.pressed ? TP_STATUS_COLORS.pressed : TP_STATUS_COLORS.needs_pressing)}77`,
+            borderRadius: '8px',
+            marginBottom: '16px',
+            padding: '14px',
+          }}>
+            <div style={{ alignItems: 'center', display: 'flex', gap: '8px', justifyContent: 'space-between', marginBottom: '8px' }}>
+              <div style={{
+                color: tp.pressed ? TP_STATUS_COLORS.pressed : TP_STATUS_COLORS.needs_pressing,
+                fontSize: '11px',
+                fontWeight: 900,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+              }}>
+                Test Pressings Pressed?
+              </div>
+              <StatusPill color={tp.pressed ? TP_STATUS_COLORS.pressed : TP_STATUS_COLORS.needs_pressing}>
+                {tp.pressed ? 'Yes · Ready for Pat' : tp.label}
+              </StatusPill>
+            </div>
+            <div style={{ color: COLORS.muted, fontSize: '12px', lineHeight: 1.4, marginBottom: '10px' }}>
+              {tp.pressed
+                ? 'Marked pressed in Airtable — cleared from Needs TPs so nobody presses them twice while waiting to be sent.'
+                : `Once you finish pressing${tp.count ? ` the ${tp.count} test pressing${tp.count === 1 ? '' : 's'}` : ' the test pressings'}, select Yes to write "yes" into Airtable.`}
+            </div>
+            <div style={{ display: 'grid', gap: '8px', gridTemplateColumns: '1fr 1fr' }}>
+              <button
+                type="button"
+                disabled={savingTpPressed || !tp.pressed}
+                onClick={() => void changeTpPressed(false)}
+                style={{
+                  background: !tp.pressed ? `${TP_STATUS_COLORS.needs_pressing}28` : COLORS.panel,
+                  border: `1px solid ${!tp.pressed ? TP_STATUS_COLORS.needs_pressing : COLORS.border}`,
+                  borderRadius: '7px',
+                  color: !tp.pressed ? TP_STATUS_COLORS.needs_pressing : COLORS.muted,
+                  cursor: savingTpPressed || !tp.pressed ? 'default' : 'pointer',
+                  fontSize: '14px',
+                  fontWeight: 900,
+                  padding: '10px 8px',
+                }}
+              >
+                {savingTpPressed && tp.pressed ? 'Saving...' : 'No'}
+              </button>
+              <button
+                type="button"
+                disabled={savingTpPressed || tp.pressed}
+                onClick={() => void changeTpPressed(true)}
+                style={{
+                  background: tp.pressed ? `${TP_STATUS_COLORS.pressed}2E` : COLORS.panel,
+                  border: `1px solid ${tp.pressed ? TP_STATUS_COLORS.pressed : `${TP_STATUS_COLORS.pressed}77`}`,
+                  borderRadius: '7px',
+                  color: tp.pressed ? '#99F6E4' : TP_STATUS_COLORS.pressed,
+                  cursor: savingTpPressed || tp.pressed ? 'default' : 'pointer',
+                  fontSize: '14px',
+                  fontWeight: 900,
+                  padding: '10px 8px',
+                }}
+              >
+                {savingTpPressed && !tp.pressed ? 'Saving...' : 'Yes'}
+              </button>
+            </div>
+            {tpPressedError && (
+              <div style={{ color: COLORS.red, fontSize: '12px', marginTop: '8px' }}>{tpPressedError}</div>
+            )}
+          </div>
+        )}
 
         <div style={{
           background: COLORS.card,
@@ -4130,7 +4235,7 @@ export default function DashboardClient({ jobs: initialJobs, readOnly = false }:
   const [error, setError] = useState('');
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [tpFilter, setTpFilter] = useState<'all' | 'needs_pressing' | 'waiting_approval' | 'approved'>('all');
+  const [tpFilter, setTpFilter] = useState<'all' | 'needs_pressing' | 'pressed' | 'waiting_approval' | 'approved'>('all');
   const [boardReady, setBoardReady] = useState(false);
   const isMobile = useMediaQuery('(max-width: 760px)');
   const isNarrowHeader = useMediaQuery('(max-width: 1280px)');
@@ -4196,6 +4301,8 @@ export default function DashboardClient({ jobs: initialJobs, readOnly = false }:
         stationOf(current) !== stationOf(next) ||
         jobPressMachine(current) !== jobPressMachine(next) ||
         value(current, ['press_machine_source', 'press_override']) !== value(next, ['press_machine_source', 'press_override']) ||
+        value(current, ['test_pressings_pressed', 'Test Pressings Pressed?']) !== value(next, ['test_pressings_pressed', 'Test Pressings Pressed?']) ||
+        jobTestPressing(current).status !== jobTestPressing(next).status ||
         Boolean(current.press_split) !== Boolean(next.press_split);
       if (!pressChanged) return current;
       return {
@@ -4203,6 +4310,14 @@ export default function DashboardClient({ jobs: initialJobs, readOnly = false }:
         quantity: next.quantity,
         Quantity: next.Quantity,
         stage: next.stage,
+        stampers: next.stampers,
+        test_pressings_count: next.test_pressings_count,
+        test_pressings_pressed: next.test_pressings_pressed,
+        test_pressings_sent: next.test_pressings_sent,
+        test_pressings_approved: next.test_pressings_approved,
+        tp_status: next.tp_status,
+        tp_count: next.tp_count,
+        tp_label: next.tp_label,
         press_machine: next.press_machine,
         press_machine_source: next.press_machine_source,
         press_auto_machine: next.press_auto_machine,
@@ -4530,10 +4645,10 @@ export default function DashboardClient({ jobs: initialJobs, readOnly = false }:
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const activeJobs = useMemo(() => jobs.filter(job => stationOf(job) !== 'completed'), [jobs]);
   const tpCounts = useMemo(() => {
-    const summary = { needs_pressing: 0, waiting_approval: 0, approved: 0 };
+    const summary = { needs_pressing: 0, pressed: 0, waiting_approval: 0, approved: 0 };
     for (const job of activeJobs) {
       const status = jobTestPressing(job).status;
-      if (status === 'needs_pressing' || status === 'waiting_approval' || status === 'approved') {
+      if (status === 'needs_pressing' || status === 'pressed' || status === 'waiting_approval' || status === 'approved') {
         summary[status] += 1;
       }
     }
@@ -4661,6 +4776,45 @@ export default function DashboardClient({ jobs: initialJobs, readOnly = false }:
           }
         : candidate
     );
+    patchJobs(updateJob);
+    setSelectedJob(current => current && jobKey(current) === key ? updateJob(current) : current);
+    setError('');
+    void refreshJobsRef.current({ silent: true });
+  };
+
+  const saveTestPressingsPressed = async (job: Job, pressed: boolean) => {
+    if (readOnly) return;
+    const key = jobKey(job);
+    const response = await fetch(`/api/jobs/${encodeURIComponent(key)}/tp-pressed`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        pressed,
+        record_ids: mergedRecordIds(job),
+      }),
+    });
+
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.error || `Airtable test pressings pressed save failed (${response.status})`);
+    }
+
+    const nextPressed = pressed ? 'yes' : '';
+    const updateJob = (candidate: Job) => {
+      if (jobKey(candidate) !== key) return candidate;
+      const next: Job = {
+        ...candidate,
+        test_pressings_pressed: nextPressed,
+        'Test Pressings Pressed?': nextPressed,
+      };
+      const summary = jobTestPressing(next);
+      return {
+        ...next,
+        tp_status: summary.status,
+        tp_count: summary.count !== null ? String(summary.count) : '',
+        tp_label: summary.label,
+      };
+    };
     patchJobs(updateJob);
     setSelectedJob(current => current && jobKey(current) === key ? updateJob(current) : current);
     setError('');
@@ -4930,6 +5084,7 @@ export default function DashboardClient({ jobs: initialJobs, readOnly = false }:
           >
             {([
               { id: 'needs_pressing' as const, label: 'Needs TPs', count: tpCounts.needs_pressing, color: TP_STATUS_COLORS.needs_pressing },
+              { id: 'pressed' as const, label: 'TPs Pressed', count: tpCounts.pressed, color: TP_STATUS_COLORS.pressed },
               { id: 'waiting_approval' as const, label: 'TP Waiting Approval', count: tpCounts.waiting_approval, color: TP_STATUS_COLORS.waiting_approval },
               { id: 'approved' as const, label: 'TP Approved', count: tpCounts.approved, color: TP_STATUS_COLORS.approved },
             ]).map(chip => {
@@ -5139,6 +5294,7 @@ export default function DashboardClient({ jobs: initialJobs, readOnly = false }:
           onDashNotesSave={saveDashNotes}
           onRushToggle={toggleRushOrder}
           onPressMachineChange={savePressMachine}
+          onTestPressingsPressedChange={saveTestPressingsPressed}
           onStageSpanSave={saveStageSpan}
           onSplitJob={splitJob}
           onRecordsPressedSave={saveRecordsPressed}

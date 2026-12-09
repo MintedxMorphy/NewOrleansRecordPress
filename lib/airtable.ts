@@ -28,6 +28,16 @@ const FIELD_ALIASES: Record<string, string[]> = {
   lacquer: ['Lacquer', 'Lacquer Ordered', 'Lacquer Date'],
   stampers: ['Stampers', 'Stampers Done', 'Plates', 'Plating'],
   test_pressings_count: ['Test pressings', 'Test pressing', 'Test Pressings', 'Test Pressing', 'TP Qty', 'TP Count'],
+  test_pressings_pressed: [
+    'Test Pressings Pressed?',
+    'Test Pressings Pressed',
+    'Test Pressing Pressed?',
+    'Test Pressing Pressed',
+    'TPs Pressed?',
+    'TPs Pressed',
+    'TP Pressed?',
+    'TP Pressed',
+  ],
   test_pressings_sent: ['Sent?', 'Test Pressings Sent', 'TP Sent', 'TPs Sent'],
   test_pressings_approved: ['approved?', 'Approved?', 'Test Pressings Approved', 'TP Approved', 'TPs Approved'],
   labels_arrived: ['Labels Arrived', 'center labels', 'arrived?', 'Labels'],
@@ -576,6 +586,7 @@ function mapRecordToJob(record: AirtableRecord): NORPJob & { airtable_record_id:
     lacquer: field(fields, FIELD_ALIASES.lacquer),
     stampers: field(fields, FIELD_ALIASES.stampers),
     test_pressings_count: field(fields, FIELD_ALIASES.test_pressings_count),
+    test_pressings_pressed: field(fields, FIELD_ALIASES.test_pressings_pressed),
     test_pressings_sent: field(fields, FIELD_ALIASES.test_pressings_sent),
     test_pressings_approved: field(fields, FIELD_ALIASES.test_pressings_approved),
     labels_arrived: field(fields, FIELD_ALIASES.labels_arrived),
@@ -1141,6 +1152,56 @@ export async function updateAirtableJobPressOverride(jobId: string, machine: Pre
   }
 
   return nextNotes;
+}
+
+export async function updateAirtableJobTestPressingsPressed(jobId: string, pressed: boolean) {
+  const recordId = await findAirtableRecordId(jobId);
+  if (!recordId) throw new Error(`Airtable job not found: ${jobId}`);
+
+  const tables = await getAirtableTablesMetaOrEmpty();
+  const production = resolveAirtableTable(tables, airtableJobsTable());
+  const targetField = production
+    ? resolveAirtableField(production, FIELD_ALIASES.test_pressings_pressed)
+    : undefined;
+
+  if (!targetField) {
+    throw new Error('Airtable column "Test Pressings Pressed?" not found in the Jobs table. Add that column in Airtable first.');
+  }
+
+  let fieldValue: string | boolean | null;
+  if (targetField.type === 'checkbox') {
+    fieldValue = pressed;
+  } else if (targetField.type === 'singleSelect') {
+    if (!pressed) {
+      fieldValue = null;
+    } else {
+      const choices = targetField.options?.choices || [];
+      const yesChoice = choices.find(choice => choice.name.trim().toLowerCase() === 'yes');
+      fieldValue = yesChoice?.name || 'yes';
+    }
+  } else {
+    fieldValue = pressed ? 'yes' : '';
+  }
+
+  const res = await airtableFetch(tableUrl(`/${encodeURIComponent(recordId)}`), {
+    method: 'PATCH',
+    headers: airtableHeaders(),
+    body: JSON.stringify({
+      fields: {
+        [targetField.name]: fieldValue,
+      },
+      typecast: true,
+    }),
+  });
+  const data = await res.json() as { error?: { message?: string } };
+
+  if (!res.ok) {
+    throw new Error(data.error?.message || `Airtable test pressings pressed update failed (${res.status})`);
+  }
+
+  return {
+    test_pressings_pressed: pressed ? 'yes' : '',
+  };
 }
 
 export async function updateAirtableJobRecordsPressed(jobId: string, recordsPressed: number | null) {

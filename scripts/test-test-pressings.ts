@@ -85,11 +85,27 @@ assert.equal(parseTestPressingCount('TBD'), null);
 }
 
 {
-  // Sent? marked yes (with or without date), not yet approved -> waiting_approval
+  // Pressed marked yes (not yet sent by Pat) -> pressed (clears Needs TPs!)
+  const pressed = evaluateTestPressing({
+    stage: 'pre_production',
+    stampers: 'yes',
+    test_pressings_count: '5',
+    test_pressings_pressed: 'yes',
+    test_pressings_sent: '',
+    test_pressings_approved: '',
+  });
+  assert.equal(pressed.status, 'pressed');
+  assert.equal(pressed.pressed, true);
+  assert.equal(pressed.label, 'TPs Pressed');
+}
+
+{
+  // Sent? marked yes (with or without date), even if pressed = yes -> waiting_approval
   const waiting = evaluateTestPressing({
     stage: 'pre_production',
     stampers: 'yes',
     test_pressings_count: '5',
+    test_pressings_pressed: 'yes',
     test_pressings_sent: 'yes 12/5',
     test_pressings_approved: '',
   });
