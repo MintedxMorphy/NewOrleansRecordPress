@@ -6,6 +6,7 @@ export const STAFF_NAV_LINKS = [
   { href: '/staff/inventory', label: 'Inventory' },
   { href: '/staff/qc', label: 'Shift Logs' },
   { href: '/staff/warmtone-help', label: 'WarmTone Help' },
+  { href: '/staff/efficiency', label: 'Efficiency Board' },
 ];
 
 export function StaffNav({ activeHref }: { activeHref: string }) {
