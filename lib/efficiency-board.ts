@@ -189,12 +189,55 @@ export function formatStaffRoles(member: Pick<EfficiencyStaffMember, 'role' | 'e
 }
 
 export const CROSS_TRAINED_ROLES_PATCH = 'cross-trained-roles-v1';
+export const JEN_AUGUST_EMILY_PATCH = 'jen-august-emily-schedule-v1';
 
 const DEFAULT_EXTRA_ROLES: Record<string, StaffRole[]> = {
   'sarah-taylor': ['press'],
   'jon-smith': ['qc'],
   'brice-white': ['shipping'],
 };
+
+/** Additional shop-floor staff tracked on the Efficiency Board beyond team.json */
+export const EXTRA_EFFICIENCY_STAFF: EfficiencyStaffMember[] = [
+  {
+    id: 'jon-smith',
+    name: 'Jon Smith',
+    role: 'press',
+    extraRoles: ['qc'],
+    title: 'Press Operator / QC',
+    color: '#38BDF8',
+    active: true,
+  },
+  {
+    id: 'emily',
+    name: 'Emily',
+    role: 'qc',
+    title: 'Quality Control',
+    color: '#F472B6',
+    active: true,
+  },
+];
+
+export const JEN_AUGUST_EMILY_ASSIGNMENTS: ShiftAssignment[] = [
+  // Jennifer Dante: QC Night Shift (4pm–12am) Mon–Fri
+  { id: 'base-jen-mon', staffId: 'jennifer-dante', day: 'mon', shift: 'night', slot: 'qc' },
+  { id: 'base-jen-tue', staffId: 'jennifer-dante', day: 'tue', shift: 'night', slot: 'qc' },
+  { id: 'base-jen-wed', staffId: 'jennifer-dante', day: 'wed', shift: 'night', slot: 'qc' },
+  { id: 'base-jen-thu', staffId: 'jennifer-dante', day: 'thu', shift: 'night', slot: 'qc' },
+  { id: 'base-jen-fri', staffId: 'jennifer-dante', day: 'fri', shift: 'night', slot: 'qc' },
+
+  // August Cullaro: QC Night Shift (4pm–12am) Mon–Fri
+  { id: 'base-august-mon', staffId: 'august-cullaro', day: 'mon', shift: 'night', slot: 'qc' },
+  { id: 'base-august-tue', staffId: 'august-cullaro', day: 'tue', shift: 'night', slot: 'qc' },
+  { id: 'base-august-wed', staffId: 'august-cullaro', day: 'wed', shift: 'night', slot: 'qc' },
+  { id: 'base-august-thu', staffId: 'august-cullaro', day: 'thu', shift: 'night', slot: 'qc' },
+  { id: 'base-august-fri', staffId: 'august-cullaro', day: 'fri', shift: 'night', slot: 'qc' },
+
+  // Emily (new hire): QC Day Shift (8am–4pm) Mon, Wed, Thu
+  { id: 'base-emily-mon', staffId: 'emily', day: 'mon', shift: 'day', slot: 'qc' },
+  { id: 'base-emily-wed', staffId: 'emily', day: 'wed', shift: 'day', slot: 'qc' },
+  { id: 'base-emily-thu', staffId: 'emily', day: 'thu', shift: 'day', slot: 'qc' },
+];
 
 /** Apply one-time cross-trained role defaults without overwriting later manual edits. */
 export function applyStaffRolePatches(state: EfficiencyBoardState): EfficiencyBoardState {
@@ -215,18 +258,33 @@ export function applyStaffRolePatches(state: EfficiencyBoardState): EfficiencyBo
   };
 }
 
-/** Additional shop-floor staff tracked on the Efficiency Board beyond team.json */
-export const EXTRA_EFFICIENCY_STAFF: EfficiencyStaffMember[] = [
-  {
-    id: 'jon-smith',
-    name: 'Jon Smith',
-    role: 'press',
-    extraRoles: ['qc'],
-    title: 'Press Operator / QC',
-    color: '#38BDF8',
-    active: true,
-  },
-];
+/** One-time additive patch adding Jen & August (Mon–Fri Night QC) and Emily (Mon/Wed/Thu Day QC) without overwriting existing edits. */
+export function applySchedulePatches(
+  state: EfficiencyBoardState,
+  weekStart: string,
+): EfficiencyBoardState {
+  const patches = state.appliedPatches || [];
+  if (patches.includes(JEN_AUGUST_EMILY_PATCH)) return state;
+  const normalized = getMondayIso(weekStart);
+  const existingWeek = state.weeks[normalized] || createEmptyWeek(normalized);
+  const existingKeys = new Set(
+    existingWeek.assignments.map((a) => `${a.staffId}:${a.day}:${a.shift}:${a.slot}`),
+  );
+  const additions = JEN_AUGUST_EMILY_ASSIGNMENTS.filter(
+    (a) => !existingKeys.has(`${a.staffId}:${a.day}:${a.shift}:${a.slot}`),
+  );
+  return {
+    ...state,
+    weeks: {
+      ...state.weeks,
+      [normalized]: {
+        ...existingWeek,
+        assignments: [...existingWeek.assignments, ...additions],
+      },
+    },
+    appliedPatches: [...patches, JEN_AUGUST_EMILY_PATCH],
+  };
+}
 
 export function mergeExtraEfficiencyStaff(
   base: EfficiencyStaffMember[],
@@ -272,6 +330,9 @@ export function createBaselineWeekSchedule(weekStart: string): WeekSchedule {
     { id: 'base-pat-mon', staffId: 'patrick-bailey', day: 'mon', shift: 'day', slot: 'production', note: 'Pre-Production' },
     { id: 'base-pat-wed', staffId: 'patrick-bailey', day: 'wed', shift: 'day', slot: 'production', note: 'Pre-Production' },
     { id: 'base-pat-fri', staffId: 'patrick-bailey', day: 'fri', shift: 'day', slot: 'production', note: 'Pre-Production' },
+
+    // Jennifer Dante & August Cullaro (Mon–Fri Night QC) + Emily (Mon/Wed/Thu Day QC)
+    ...JEN_AUGUST_EMILY_ASSIGNMENTS.map((a) => ({ ...a })),
   ];
 
   return {

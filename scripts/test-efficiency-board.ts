@@ -4,6 +4,7 @@ import {
   DEFAULT_MACHINES,
   SHIFTS,
   addDaysIso,
+  applySchedulePatches,
   applyStaffRolePatches,
   calculateWeekEfficiency,
   cloneWeekAssignments,
@@ -215,10 +216,32 @@ test('Baseline schedule (Blake, Jon, Sarah w/ 1h lunch relief, Pat) computes 2,6
   assert.equal(report.byStaff['jon-smith'].totalHours, 32);
   assert.equal(report.byStaff['sarah-taylor'].totalHours, 40); // 1h lunch relief overlaps 8h QC, no double count
   assert.equal(report.byStaff['patrick-bailey'].totalHours, 24);
+  assert.equal(report.byStaff['jennifer-dante'].totalHours, 40);
+  assert.equal(report.byStaff['august-cullaro'].totalHours, 40);
+  assert.equal(report.byStaff['emily'].totalHours, 24);
   assert.deepEqual(report.byStaff['sarah-taylor'].multiSlotKeys.sort(), ['mon:day', 'thu:day', 'tue:day']);
 
   const merged = mergeExtraEfficiencyStaff([]);
   assert.ok(merged.some((m) => m.id === 'jon-smith' && m.name === 'Jon Smith'));
+  assert.ok(merged.some((m) => m.id === 'emily' && m.name === 'Emily'));
+});
+
+test('Additive schedule patch adds Jen, August, and Emily onto an existing saved week without overwriting custom edits', () => {
+  const existing = createDefaultState(mergeExtraEfficiencyStaff([]));
+  existing.seededBaseline = true;
+  existing.weeks['2026-12-14'] = {
+    weekStart: '2026-12-14',
+    assignments: [
+      { id: 'custom-stormy', staffId: 'stormy-bumfield', day: 'mon', shift: 'night', slot: 'warmtone' },
+    ],
+    updatedAt: '2026-12-14T00:00:00Z',
+  };
+  const patched = applySchedulePatches(existing, '2026-12-14');
+  const list = patched.weeks['2026-12-14'].assignments;
+  assert.ok(list.some((a) => a.id === 'custom-stormy'));
+  assert.equal(list.filter((a) => a.staffId === 'jennifer-dante').length, 5);
+  assert.equal(list.filter((a) => a.staffId === 'august-cullaro').length, 5);
+  assert.equal(list.filter((a) => a.staffId === 'emily').length, 3);
 });
 
 test('Cross-trained roles patch adds Press to Sarah Taylor and preserves manual edits afterward', () => {

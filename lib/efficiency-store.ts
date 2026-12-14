@@ -4,6 +4,8 @@ import { readSiteJson, writeSiteJson } from '@/lib/site-storage';
 import { getTeamMembers } from '@/lib/team-data';
 import {
   CROSS_TRAINED_ROLES_PATCH,
+  JEN_AUGUST_EMILY_PATCH,
+  applySchedulePatches,
   applyStaffRolePatches,
   createBaselineWeekSchedule,
   createDefaultState,
@@ -32,24 +34,27 @@ function withInitialBaseline(
   state: EfficiencyBoardState,
   weekStart: string,
 ): EfficiencyBoardState {
-  const patched = applyStaffRolePatches({
+  const rolePatched = applyStaffRolePatches({
     ...state,
     staff: mergeExtraEfficiencyStaff(state.staff),
   });
-  const totalAssignments = Object.values(patched.weeks).reduce(
+  const totalAssignments = Object.values(rolePatched.weeks).reduce(
     (sum, w) => sum + (w.assignments?.length || 0),
     0,
   );
-  if (patched.seededBaseline || totalAssignments > 0) {
-    return patched;
+  if (rolePatched.seededBaseline || totalAssignments > 0) {
+    return applySchedulePatches(rolePatched, weekStart);
   }
   return {
-    ...patched,
+    ...rolePatched,
     weeks: {
-      ...patched.weeks,
+      ...rolePatched.weeks,
       [weekStart]: createBaselineWeekSchedule(weekStart),
     },
     seededBaseline: true,
+    appliedPatches: Array.from(
+      new Set([...(rolePatched.appliedPatches || []), JEN_AUGUST_EMILY_PATCH]),
+    ),
   };
 }
 
@@ -71,7 +76,11 @@ export async function writeEfficiencyBoardState(
   const fallbackStaff = mergeExtraEfficiencyStaff(seedStaffFromTeam(team));
   const sanitized = sanitizeEfficiencyState(input, fallbackStaff);
   const appliedPatches = Array.from(
-    new Set([...(sanitized.appliedPatches || []), CROSS_TRAINED_ROLES_PATCH]),
+    new Set([
+      ...(sanitized.appliedPatches || []),
+      CROSS_TRAINED_ROLES_PATCH,
+      JEN_AUGUST_EMILY_PATCH,
+    ]),
   );
   const next: EfficiencyBoardState = {
     ...sanitized,
