@@ -4,14 +4,18 @@ import {
   DEFAULT_MACHINES,
   SHIFTS,
   addDaysIso,
+  applyStaffRolePatches,
   calculateWeekEfficiency,
   cloneWeekAssignments,
   createBaselineWeekSchedule,
+  createDefaultState,
+  formatStaffRoles,
   formatWeekRange,
   getMondayIso,
   mergeExtraEfficiencyStaff,
   sanitizeEfficiencyState,
   seedStaffFromTeam,
+  staffHasRole,
   type MachineConfig,
   type ShiftAssignment,
 } from '../lib/efficiency-board.ts';
@@ -215,6 +219,35 @@ test('Baseline schedule (Blake, Jon, Sarah w/ 1h lunch relief, Pat) computes 2,6
 
   const merged = mergeExtraEfficiencyStaff([]);
   assert.ok(merged.some((m) => m.id === 'jon-smith' && m.name === 'Jon Smith'));
+});
+
+test('Cross-trained roles patch adds Press to Sarah Taylor and preserves manual edits afterward', () => {
+  const seeded = mergeExtraEfficiencyStaff(
+    seedStaffFromTeam([
+      { id: 'sarah-taylor', name: 'Sarah Taylor', title: 'Quality Control Director', department: 'Quality Control' },
+      { id: 'brice-white', name: 'Brice White', title: 'Partner', department: 'Press Operations & Shipping' },
+    ]),
+  );
+  const patched = applyStaffRolePatches(createDefaultState(seeded));
+  const sarah = patched.staff.find((s) => s.id === 'sarah-taylor')!;
+  const jon = patched.staff.find((s) => s.id === 'jon-smith')!;
+  const brice = patched.staff.find((s) => s.id === 'brice-white')!;
+
+  assert.equal(staffHasRole(sarah, 'qc'), true);
+  assert.equal(staffHasRole(sarah, 'press'), true);
+  assert.equal(formatStaffRoles(sarah), 'QC / Press');
+  assert.equal(staffHasRole(jon, 'press'), true);
+  assert.equal(staffHasRole(jon, 'qc'), true);
+  assert.equal(staffHasRole(brice, 'shipping'), true);
+
+  // If a manager later manually removes an extraRole, re-running patch does not re-add it
+  const edited = {
+    ...patched,
+    staff: patched.staff.map((s) => (s.id === 'sarah-taylor' ? { ...s, extraRoles: [] } : s)),
+  };
+  const afterReload = applyStaffRolePatches(sanitizeEfficiencyState(edited, seeded));
+  const sarahAfter = afterReload.staff.find((s) => s.id === 'sarah-taylor')!;
+  assert.equal(staffHasRole(sarahAfter, 'press'), false);
 });
 
 console.log('\nAll efficiency board tests passed!');

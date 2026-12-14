@@ -33,6 +33,8 @@ export interface EfficiencyStaffMember {
   id: string;
   name: string;
   role: StaffRole;
+  /** Additional cross-trained roles (e.g. Sarah Taylor: primary 'qc', extraRoles: ['press']). */
+  extraRoles?: StaffRole[];
   title: string;
   color: string;
   active: boolean;
@@ -62,6 +64,7 @@ export interface EfficiencyBoardState {
   staff: EfficiencyStaffMember[];
   weeks: Record<string, WeekSchedule>;
   seededBaseline?: boolean;
+  appliedPatches?: string[];
   updatedAt: string;
 }
 
@@ -159,12 +162,66 @@ export function normalizeCoverage(ratio?: number): number {
   return Math.max(0.125, Math.min(1, Math.round(ratio * 8) / 8));
 }
 
+/** Return all roles (primary + cross-trained extraRoles) for a staff member. */
+export function staffRoles(member: Pick<EfficiencyStaffMember, 'role' | 'extraRoles'>): StaffRole[] {
+  const seen = new Set<StaffRole>([member.role]);
+  const out: StaffRole[] = [member.role];
+  for (const r of member.extraRoles || []) {
+    if (!seen.has(r)) {
+      seen.add(r);
+      out.push(r);
+    }
+  }
+  return out;
+}
+
+export function staffHasRole(
+  member: Pick<EfficiencyStaffMember, 'role' | 'extraRoles'>,
+  role: StaffRole,
+): boolean {
+  return member.role === role || Boolean(member.extraRoles?.includes(role));
+}
+
+export function formatStaffRoles(member: Pick<EfficiencyStaffMember, 'role' | 'extraRoles'>): string {
+  return staffRoles(member)
+    .map((r) => ROLE_LABELS[r].label)
+    .join(' / ');
+}
+
+export const CROSS_TRAINED_ROLES_PATCH = 'cross-trained-roles-v1';
+
+const DEFAULT_EXTRA_ROLES: Record<string, StaffRole[]> = {
+  'sarah-taylor': ['press'],
+  'jon-smith': ['qc'],
+  'brice-white': ['shipping'],
+};
+
+/** Apply one-time cross-trained role defaults without overwriting later manual edits. */
+export function applyStaffRolePatches(state: EfficiencyBoardState): EfficiencyBoardState {
+  const patches = state.appliedPatches || [];
+  if (patches.includes(CROSS_TRAINED_ROLES_PATCH)) return state;
+  const staff = state.staff.map((person) => {
+    const defaults = DEFAULT_EXTRA_ROLES[person.id];
+    if (!defaults) return person;
+    const merged = Array.from(
+      new Set([...(person.extraRoles || []), ...defaults]),
+    ).filter((r) => r !== person.role);
+    return merged.length > 0 ? { ...person, extraRoles: merged } : person;
+  });
+  return {
+    ...state,
+    staff,
+    appliedPatches: [...patches, CROSS_TRAINED_ROLES_PATCH],
+  };
+}
+
 /** Additional shop-floor staff tracked on the Efficiency Board beyond team.json */
 export const EXTRA_EFFICIENCY_STAFF: EfficiencyStaffMember[] = [
   {
     id: 'jon-smith',
     name: 'Jon Smith',
     role: 'press',
+    extraRoles: ['qc'],
     title: 'Press Operator / QC',
     color: '#38BDF8',
     active: true,
@@ -408,10 +465,19 @@ export function sanitizeEfficiencyState(
       if (!id || !name || seenStaffIds.has(id)) return;
       seenStaffIds.add(id);
       const role = VALID_ROLES.has(String(rec.role)) ? (rec.role as StaffRole) : 'operations';
+      const rawExtra = Array.isArray(rec.extraRoles) ? rec.extraRoles : [];
+      const extraRoles = Array.from(
+        new Set(
+          rawExtra
+            .map((r) => String(r))
+            .filter((r): r is StaffRole => VALID_ROLES.has(r) && r !== role),
+        ),
+      );
       staff.push({
         id,
         name: name.slice(0, 80),
         role,
+        ...(extraRoles.length > 0 ? { extraRoles } : {}),
         title: String(rec.title || '').trim().slice(0, 80) || ROLE_LABELS[role].label,
         color:
           typeof rec.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(rec.color)
@@ -476,12 +542,23 @@ export function sanitizeEfficiencyState(
     }
   }
 
+  const appliedPatches = Array.isArray(obj.appliedPatches)
+    ? Array.from(
+        new Set(
+          obj.appliedPatches
+            .map((p) => String(p || '').trim())
+            .filter((p) => p.length > 0 && p.length <= 64),
+        ),
+      )
+    : [];
+
   return {
     version: 1,
     machines,
     staff,
     weeks,
     ...(obj.seededBaseline === true ? { seededBaseline: true } : {}),
+    ...(appliedPatches.length > 0 ? { appliedPatches } : {}),
     updatedAt: typeof obj.updatedAt === 'string' ? obj.updatedAt : new Date().toISOString(),
   };
 }

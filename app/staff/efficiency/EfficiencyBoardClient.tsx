@@ -41,10 +41,12 @@ import {
   cloneWeekAssignments,
   createEmptyWeek,
   formatShortDayDate,
+  formatStaffRoles,
   formatWeekRange,
   getMondayIso,
   isMachineSlot,
   normalizeCoverage,
+  staffHasRole,
   type DayKey,
   type EfficiencyBoardState,
   type EfficiencyStaffMember,
@@ -222,8 +224,13 @@ export function EfficiencyBoardClient({ initialState, initialWeekStart }: Props)
       operations: 4,
     };
     const base =
-      rosterFilter === 'all' ? activeStaff : activeStaff.filter((s) => s.role === rosterFilter);
+      rosterFilter === 'all'
+        ? activeStaff
+        : activeStaff.filter((s) => staffHasRole(s, rosterFilter));
     return [...base].sort((a, b) => {
+      const aPress = staffHasRole(a, 'press') ? 0 : 1;
+      const bPress = staffHasRole(b, 'press') ? 0 : 1;
+      if (rosterFilter === 'all' && aPress !== bPress) return aPress - bPress;
       if (roleOrder[a.role] !== roleOrder[b.role]) return roleOrder[a.role] - roleOrder[b.role];
       return a.name.localeCompare(b.name);
     });
@@ -548,7 +555,35 @@ export function EfficiencyBoardClient({ initialState, initialWeekStart }: Props)
     (staffId: string, role: StaffRole) => {
       updateState((prev) => ({
         ...prev,
-        staff: prev.staff.map((s) => (s.id === staffId ? { ...s, role } : s)),
+        staff: prev.staff.map((s) => {
+          if (s.id !== staffId) return s;
+          const extraRoles = (s.extraRoles || []).filter((r) => r !== role);
+          return {
+            ...s,
+            role,
+            ...(extraRoles.length > 0 ? { extraRoles } : { extraRoles: undefined }),
+          };
+        }),
+      }));
+    },
+    [updateState],
+  );
+
+  const toggleStaffExtraRole = useCallback(
+    (staffId: string, role: StaffRole) => {
+      updateState((prev) => ({
+        ...prev,
+        staff: prev.staff.map((s) => {
+          if (s.id !== staffId || s.role === role) return s;
+          const current = s.extraRoles || [];
+          const nextExtra = current.includes(role)
+            ? current.filter((r) => r !== role)
+            : [...current, role];
+          return {
+            ...s,
+            ...(nextExtra.length > 0 ? { extraRoles: nextExtra } : { extraRoles: undefined }),
+          };
+        }),
       }));
     },
     [updateState],
@@ -590,8 +625,8 @@ export function EfficiencyBoardClient({ initialState, initialWeekStart }: Props)
       ? 'press'
       : (pickerCell.slot as StaffRole);
     return [...activeStaff].sort((a, b) => {
-      const aPref = a.role === preferredRole ? 0 : 1;
-      const bPref = b.role === preferredRole ? 0 : 1;
+      const aPref = staffHasRole(a, preferredRole) ? 0 : 1;
+      const bPref = staffHasRole(b, preferredRole) ? 0 : 1;
       if (aPref !== bPref) return aPref - bPref;
       return a.name.localeCompare(b.name);
     });
@@ -1848,7 +1883,7 @@ export function EfficiencyBoardClient({ initialState, initialWeekStart }: Props)
         }
         .eff-cov-grid {
           display: grid;
-          grid-template-columns: repeat(5, minmax(0, 1fr));
+          grid-template-columns: repeat(4, minmax(0, 1fr));
           gap: 6px;
         }
         .eff-cov-btn {
@@ -2470,7 +2505,7 @@ export function EfficiencyBoardClient({ initialState, initialWeekStart }: Props)
                               <div className="eff-roster-chip-meta">
                                 <span className="eff-roster-chip-name">{person.name}</span>
                                 <span className="eff-roster-chip-role">
-                                  {ROLE_LABELS[person.role].label} · {person.title}
+                                  {formatStaffRoles(person)} · {person.title}
                                 </span>
                               </div>
                               <span className={`eff-hours-pill eff-mono${hrs > 40 ? ' over' : ''}`}>
@@ -2676,7 +2711,7 @@ export function EfficiencyBoardClient({ initialState, initialWeekStart }: Props)
                                 <div>
                                   <div className="eff-person-name">{person.name}</div>
                                   <div className="eff-person-sub">
-                                    {ROLE_LABELS[person.role].label} · {person.title}
+                                    {formatStaffRoles(person)} · {person.title}
                                   </div>
                                 </div>
                               </div>
@@ -2877,7 +2912,7 @@ export function EfficiencyBoardClient({ initialState, initialWeekStart }: Props)
                       <div>
                         <div style={{ fontWeight: 700, fontSize: 13 }}>{person.name}</div>
                         <div style={{ fontSize: 11, color: '#8f94a3' }}>
-                          {ROLE_LABELS[person.role].label} · {person.title}
+                          {formatStaffRoles(person)} · {person.title}
                         </div>
                       </div>
                     </div>
@@ -2932,7 +2967,9 @@ export function EfficiencyBoardClient({ initialState, initialWeekStart }: Props)
                       {[
                         { ratio: 1, label: 'Full 8h' },
                         { ratio: 0.75, label: '6h' },
+                        { ratio: 0.625, label: '5h' },
                         { ratio: 0.5, label: '4h' },
+                        { ratio: 0.375, label: '3h' },
                         { ratio: 0.25, label: '2h' },
                         { ratio: 0.125, label: '1h Relief' },
                       ].map((opt) => (
@@ -3079,47 +3116,73 @@ export function EfficiencyBoardClient({ initialState, initialWeekStart }: Props)
                 <div
                   key={person.id}
                   className={`eff-roster-manage-row${person.active ? '' : ' inactive'}`}
+                  style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                    <span
-                      className="eff-avatar"
-                      style={{
-                        background: `${person.color}22`,
-                        color: person.color,
-                        borderColor: `${person.color}55`,
-                      }}
-                    >
-                      {initialsFor(person.name)}
-                    </span>
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {person.name}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                      <span
+                        className="eff-avatar"
+                        style={{
+                          background: `${person.color}22`,
+                          color: person.color,
+                          borderColor: `${person.color}55`,
+                        }}
+                      >
+                        {initialsFor(person.name)}
+                      </span>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {person.name}
+                        </div>
+                        <div style={{ fontSize: 11, color: '#8f94a3' }}>
+                          {formatStaffRoles(person)} · {person.title}
+                        </div>
                       </div>
-                      <div style={{ fontSize: 11, color: '#8f94a3' }}>{person.title}</div>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <select
+                        className="eff-select"
+                        style={{ padding: '4px 7px', fontSize: 11 }}
+                        value={person.role}
+                        onChange={(e) => updateStaffRole(person.id, e.target.value as StaffRole)}
+                        title="Primary role"
+                      >
+                        {(['press', 'qc', 'production', 'shipping', 'operations'] as StaffRole[]).map(
+                          (r) => (
+                            <option key={r} value={r}>
+                              Primary: {ROLE_LABELS[r].label}
+                            </option>
+                          ),
+                        )}
+                      </select>
+                      <button
+                        type="button"
+                        className="eff-pill"
+                        onClick={() => toggleStaffActive(person.id)}
+                      >
+                        {person.active ? 'Hide' : 'Show'}
+                      </button>
                     </div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <select
-                      className="eff-select"
-                      style={{ padding: '4px 7px', fontSize: 11 }}
-                      value={person.role}
-                      onChange={(e) => updateStaffRole(person.id, e.target.value as StaffRole)}
-                    >
-                      {(['press', 'qc', 'production', 'shipping', 'operations'] as StaffRole[]).map(
-                        (r) => (
-                          <option key={r} value={r}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 5, paddingLeft: 29 }}>
+                    <span style={{ fontSize: 10, color: '#707585', marginRight: 2 }}>Also trained for:</span>
+                    {(['press', 'qc', 'production', 'shipping', 'operations'] as StaffRole[])
+                      .filter((r) => r !== person.role)
+                      .map((r) => {
+                        const has = staffHasRole(person, r);
+                        return (
+                          <button
+                            key={r}
+                            type="button"
+                            className={`eff-pill${has ? ' active' : ''}`}
+                            style={{ fontSize: 10, padding: '2px 7px' }}
+                            onClick={() => toggleStaffExtraRole(person.id, r)}
+                          >
+                            {has ? '✓ ' : '+ '}
                             {ROLE_LABELS[r].label}
-                          </option>
-                        ),
-                      )}
-                    </select>
-                    <button
-                      type="button"
-                      className="eff-pill"
-                      onClick={() => toggleStaffActive(person.id)}
-                    >
-                      {person.active ? 'Hide' : 'Show'}
-                    </button>
+                          </button>
+                        );
+                      })}
                   </div>
                 </div>
               ))}
