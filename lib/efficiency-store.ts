@@ -3,7 +3,10 @@ import { dirname, join } from 'path';
 import { readSiteJson, writeSiteJson } from '@/lib/site-storage';
 import { getTeamMembers } from '@/lib/team-data';
 import {
+  createBaselineWeekSchedule,
   createDefaultState,
+  getMondayIso,
+  mergeExtraEfficiencyStaff,
   sanitizeEfficiencyState,
   seedStaffFromTeam,
   type EfficiencyBoardState,
@@ -23,24 +26,49 @@ function readLocalFallback(): unknown {
   }
 }
 
+function withInitialBaseline(
+  state: EfficiencyBoardState,
+  weekStart: string,
+): EfficiencyBoardState {
+  const staff = mergeExtraEfficiencyStaff(state.staff);
+  const totalAssignments = Object.values(state.weeks).reduce(
+    (sum, w) => sum + (w.assignments?.length || 0),
+    0,
+  );
+  if (state.seededBaseline || totalAssignments > 0) {
+    return { ...state, staff };
+  }
+  return {
+    ...state,
+    staff,
+    weeks: {
+      ...state.weeks,
+      [weekStart]: createBaselineWeekSchedule(weekStart),
+    },
+    seededBaseline: true,
+  };
+}
+
 export async function readEfficiencyBoardState(): Promise<EfficiencyBoardState> {
   const team = await getTeamMembers().catch(() => []);
-  const fallbackStaff = seedStaffFromTeam(team);
+  const fallbackStaff = mergeExtraEfficiencyStaff(seedStaffFromTeam(team));
   const raw = await readSiteJson<unknown>(EFFICIENCY_BOARD_STORAGE_PATH, readLocalFallback);
+  const currentWeek = getMondayIso();
   if (!raw) {
-    return createDefaultState(fallbackStaff);
+    return withInitialBaseline(createDefaultState(fallbackStaff), currentWeek);
   }
-  return sanitizeEfficiencyState(raw, fallbackStaff);
+  return withInitialBaseline(sanitizeEfficiencyState(raw, fallbackStaff), currentWeek);
 }
 
 export async function writeEfficiencyBoardState(
   input: unknown,
 ): Promise<EfficiencyBoardState> {
   const team = await getTeamMembers().catch(() => []);
-  const fallbackStaff = seedStaffFromTeam(team);
+  const fallbackStaff = mergeExtraEfficiencyStaff(seedStaffFromTeam(team));
   const next: EfficiencyBoardState = {
     ...sanitizeEfficiencyState(input, fallbackStaff),
     version: 1,
+    seededBaseline: true,
     updatedAt: new Date().toISOString(),
   };
 

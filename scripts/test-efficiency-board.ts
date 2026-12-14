@@ -6,8 +6,10 @@ import {
   addDaysIso,
   calculateWeekEfficiency,
   cloneWeekAssignments,
+  createBaselineWeekSchedule,
   formatWeekRange,
   getMondayIso,
+  mergeExtraEfficiencyStaff,
   sanitizeEfficiencyState,
   seedStaffFromTeam,
   type MachineConfig,
@@ -191,6 +193,28 @@ test('Seeding and sanitizing state handles team roles cleanly', () => {
   assert.equal(sanitized.machines[2].status, 'online');
   assert.equal(sanitized.machines[2].weeklyCapacity, 2400);
   assert.equal(sanitized.staff.length, 2);
+});
+
+test('Baseline schedule (Blake, Jon, Sarah w/ 1h lunch relief, Pat) computes 2,600 recs, 33/100 plant, 43% active', () => {
+  const baseline = createBaselineWeekSchedule('2026-12-14');
+  const report = calculateWeekEfficiency(DEFAULT_MACHINES, baseline.assignments);
+
+  assert.equal(report.totalScheduledRecords, 2600);
+  assert.equal(report.plantEfficiencyPct, 33); // 2600 / 8000 = 32.5 -> 33
+  assert.equal(report.activeEfficiencyPct, 43); // 2600 / 6000 = 43.3 -> 43
+  assert.equal(report.coveredActivePressSlots, 8);
+  assert.equal(report.machines[0].scheduledRecords, 2000); // WarmTone 5 day shifts
+  assert.equal(report.machines[1].scheduledRecords, 600); // Finebilt 1 Mon/Tue/Thu
+  assert.equal(report.machines[2].scheduledRecords, 0); // Finebilt 2 offline
+
+  assert.equal(report.byStaff['blake-quick'].totalHours, 32);
+  assert.equal(report.byStaff['jon-smith'].totalHours, 32);
+  assert.equal(report.byStaff['sarah-taylor'].totalHours, 40); // 1h lunch relief overlaps 8h QC, no double count
+  assert.equal(report.byStaff['patrick-bailey'].totalHours, 24);
+  assert.deepEqual(report.byStaff['sarah-taylor'].multiSlotKeys.sort(), ['mon:day', 'thu:day', 'tue:day']);
+
+  const merged = mergeExtraEfficiencyStaff([]);
+  assert.ok(merged.some((m) => m.id === 'jon-smith' && m.name === 'Jon Smith'));
 });
 
 console.log('\nAll efficiency board tests passed!');

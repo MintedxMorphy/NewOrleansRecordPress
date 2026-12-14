@@ -1848,7 +1848,7 @@ export function EfficiencyBoardClient({ initialState, initialWeekStart }: Props)
         }
         .eff-cov-grid {
           display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
+          grid-template-columns: repeat(5, minmax(0, 1fr));
           gap: 6px;
         }
         .eff-cov-btn {
@@ -2931,9 +2931,10 @@ export function EfficiencyBoardClient({ initialState, initialWeekStart }: Props)
                     <div className="eff-cov-grid">
                       {[
                         { ratio: 1, label: 'Full 8h' },
-                        { ratio: 0.75, label: '6h (75%)' },
-                        { ratio: 0.5, label: '4h (50%)' },
-                        { ratio: 0.25, label: '2h (25%)' },
+                        { ratio: 0.75, label: '6h' },
+                        { ratio: 0.5, label: '4h' },
+                        { ratio: 0.25, label: '2h' },
+                        { ratio: 0.125, label: '1h Relief' },
                       ].map((opt) => (
                         <button
                           key={opt.ratio}

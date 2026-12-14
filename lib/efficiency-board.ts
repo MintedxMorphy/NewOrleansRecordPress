@@ -61,6 +61,7 @@ export interface EfficiencyBoardState {
   machines: MachineConfig[];
   staff: EfficiencyStaffMember[];
   weeks: Record<string, WeekSchedule>;
+  seededBaseline?: boolean;
   updatedAt: string;
 }
 
@@ -154,7 +155,74 @@ export function isMachineSlot(slot: SlotKey): slot is MachineId {
 
 export function normalizeCoverage(ratio?: number): number {
   if (typeof ratio !== 'number' || !Number.isFinite(ratio)) return 1;
-  return Math.max(0.25, Math.min(1, Math.round(ratio * 4) / 4));
+  // Support 1-hour increments (0.125 = 1h of an 8h shift) up to full shift (1 = 8h)
+  return Math.max(0.125, Math.min(1, Math.round(ratio * 8) / 8));
+}
+
+/** Additional shop-floor staff tracked on the Efficiency Board beyond team.json */
+export const EXTRA_EFFICIENCY_STAFF: EfficiencyStaffMember[] = [
+  {
+    id: 'jon-smith',
+    name: 'Jon Smith',
+    role: 'press',
+    title: 'Press Operator / QC',
+    color: '#38BDF8',
+    active: true,
+  },
+];
+
+export function mergeExtraEfficiencyStaff(
+  base: EfficiencyStaffMember[],
+): EfficiencyStaffMember[] {
+  const existing = new Set(base.map((s) => s.id));
+  const merged = [...base];
+  for (const extra of EXTRA_EFFICIENCY_STAFF) {
+    if (!existing.has(extra.id)) {
+      merged.push({ ...extra });
+      existing.add(extra.id);
+    }
+  }
+  return merged;
+}
+
+/** Starting baseline weekly schedule for the shop floor. */
+export function createBaselineWeekSchedule(weekStart: string): WeekSchedule {
+  const normalized = getMondayIso(weekStart);
+  const assignments: ShiftAssignment[] = [
+    // Blake Quick: WarmTone Mon–Thu Day (8am–4pm)
+    { id: 'base-blake-mon', staffId: 'blake-quick', day: 'mon', shift: 'day', slot: 'warmtone' },
+    { id: 'base-blake-tue', staffId: 'blake-quick', day: 'tue', shift: 'day', slot: 'warmtone' },
+    { id: 'base-blake-wed', staffId: 'blake-quick', day: 'wed', shift: 'day', slot: 'warmtone' },
+    { id: 'base-blake-thu', staffId: 'blake-quick', day: 'thu', shift: 'day', slot: 'warmtone' },
+
+    // Jon Smith: Finebilt Side 1 Mon, Tue, Thu Day (8am–4pm); WarmTone Fri Day (8am–4pm)
+    { id: 'base-jon-mon', staffId: 'jon-smith', day: 'mon', shift: 'day', slot: 'finebilt_1' },
+    { id: 'base-jon-tue', staffId: 'jon-smith', day: 'tue', shift: 'day', slot: 'finebilt_1' },
+    { id: 'base-jon-thu', staffId: 'jon-smith', day: 'thu', shift: 'day', slot: 'finebilt_1' },
+    { id: 'base-jon-fri', staffId: 'jon-smith', day: 'fri', shift: 'day', slot: 'warmtone' },
+
+    // Sarah Taylor: QC Mon–Fri Day (8am–4pm) + 1h staggered lunch relief on Finebilt Side 1 (Mon, Tue, Thu)
+    { id: 'base-sarah-qc-mon', staffId: 'sarah-taylor', day: 'mon', shift: 'day', slot: 'qc', note: 'Stagger lunch w/ Jon' },
+    { id: 'base-sarah-qc-tue', staffId: 'sarah-taylor', day: 'tue', shift: 'day', slot: 'qc', note: 'Stagger lunch w/ Jon' },
+    { id: 'base-sarah-qc-wed', staffId: 'sarah-taylor', day: 'wed', shift: 'day', slot: 'qc' },
+    { id: 'base-sarah-qc-thu', staffId: 'sarah-taylor', day: 'thu', shift: 'day', slot: 'qc', note: 'Stagger lunch w/ Jon' },
+    { id: 'base-sarah-qc-fri', staffId: 'sarah-taylor', day: 'fri', shift: 'day', slot: 'qc' },
+    { id: 'base-sarah-fb1-mon', staffId: 'sarah-taylor', day: 'mon', shift: 'day', slot: 'finebilt_1', coverageRatio: 0.125, note: 'Lunch relief (1h)' },
+    { id: 'base-sarah-fb1-tue', staffId: 'sarah-taylor', day: 'tue', shift: 'day', slot: 'finebilt_1', coverageRatio: 0.125, note: 'Lunch relief (1h)' },
+    { id: 'base-sarah-fb1-thu', staffId: 'sarah-taylor', day: 'thu', shift: 'day', slot: 'finebilt_1', coverageRatio: 0.125, note: 'Lunch relief (1h)' },
+
+    // Patrick Bailey (Pat): Pre-Production Mon, Wed, Fri Day (8am–4pm)
+    { id: 'base-pat-mon', staffId: 'patrick-bailey', day: 'mon', shift: 'day', slot: 'production', note: 'Pre-Production' },
+    { id: 'base-pat-wed', staffId: 'patrick-bailey', day: 'wed', shift: 'day', slot: 'production', note: 'Pre-Production' },
+    { id: 'base-pat-fri', staffId: 'patrick-bailey', day: 'fri', shift: 'day', slot: 'production', note: 'Pre-Production' },
+  ];
+
+  return {
+    weekStart: normalized,
+    assignments,
+    weekNote: 'Sarah covers Jon\'s 1h lunch on Finebilt Side 1 (Mon/Tue/Thu) so Side 1 runs nonstop.',
+    updatedAt: new Date().toISOString(),
+  };
 }
 
 export function inferRoleFromTeamMember(member: {
@@ -413,6 +481,7 @@ export function sanitizeEfficiencyState(
     machines,
     staff,
     weeks,
+    ...(obj.seededBaseline === true ? { seededBaseline: true } : {}),
     updatedAt: typeof obj.updatedAt === 'string' ? obj.updatedAt : new Date().toISOString(),
   };
 }
