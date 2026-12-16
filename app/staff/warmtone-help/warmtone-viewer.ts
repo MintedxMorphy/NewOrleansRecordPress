@@ -31,6 +31,83 @@ export default String.raw`<!doctype html><html lang="en"><head><meta charset="ut
 #trace .request{background:#eef4f6;padding:12px;border-radius:7px;user-select:text}
 #traceBtn{color:#065e5e;background:#dbf2ef;border-color:#b3d9d5}
 @media(max-width:800px){#trace{padding:15px} #trace .layout{grid-template-columns:1fr;gap:10px;margin:13px 0 10px}#trace h2{font-size:19px}#trace .pick{margin-bottom:8px}#trace .pick button{padding:8px 3px}#trace .switch button{padding:8px 1px}#trace .line{gap:3px}#trace #bound{margin-bottom:8px}}
+#trace{width:min(1120px,97vw);max-height:95dvh;padding:20px 24px;overscroll-behavior:contain}
+#trace .layout{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);margin-top:10px}
+#trace .pick{margin:12px 0 0}
+#trace .pick button{padding:9px 4px}
+#trace .pick button:before{content:"";display:inline-block;border-radius:50%;width:8px;height:8px;background:var(--dot);margin-right:7px}
+#trace .pick button.active:before{background:white}
+#trace .pick button:not(.active){color:var(--dot)}
+#trace .modes{display:flex;gap:4px;background:#ecf1f3;padding:4px;border-radius:8px;margin:0 0 10px}
+#trace .modes button{flex:1;border:0;padding:9px 4px;background:transparent;color:#36505c;font-size:13px;white-space:nowrap}
+#trace .modes button[aria-pressed=true]{background:#162e38;color:#fff}
+#trace .mapBlock{border:1px solid #d4e1e4;border-radius:10px;background:#f5f8f9;overflow:hidden}
+#trace .diagram{width:100%;display:block}
+.diagram text{font-family:Arial,sans-serif;text-anchor:middle;font-weight:600;fill:#223e49;font-size:21px}
+.diagram .tag{font-size:17px;letter-spacing:1px;fill:#536b76}
+.diagram g[data-zone]{cursor:pointer;outline:none}
+.diagram g[data-zone] .track{stroke:#a8bbc3;stroke-width:8;stroke-linejoin:round;fill:none}
+.diagram g[data-zone] .probe{fill:#fff;stroke:currentColor;stroke-width:4}
+.diagram g[data-zone] text{fill:currentColor}
+.diagram g.isOn .track{stroke:currentColor;stroke-width:11}
+.diagram g.isOn .probe{fill:currentColor}
+.diagram g.isOn text.symbol{fill:#fff}
+.diagram g[data-zone]:focus-visible .probe,.diagram g[data-zone]:hover .probe{stroke:#101d29;stroke-width:6}
+#trace .ports{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:5px 9px;padding:9px 14px 14px;text-align:center;font-size:13px}
+#trace .ports button{font-size:13px;padding:8px 4px}
+#trace .ports button.active{border-color:var(--ink)}
+#trace .legend{margin:0;padding:10px 10px 0;text-align:center;font-size:12px;font-weight:bold;border-top:1px solid var(--line)}
+#trace .band{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#trace .part{font:700 13px ui-monospace,monospace;color:#005c55;background:#dff4ec;border-radius:4px;padding:4px 7px}
+#trace .legendLeft{padding:12px;background:#eef5f6;border-radius:8px;font-size:13px;color:#304f5a;line-height:1.45;margin:9px 0}
+#trace .legendLeft b{display:block;color:var(--ink);margin-bottom:3px}
+#trace .picbox{position:relative;overflow:hidden;touch-action:none;background:#18282c;aspect-ratio:16/9;border-radius:8px;cursor:grab;user-select:none}
+#trace .picbox:active{cursor:grabbing}
+#trace #picture{height:100%;display:block;width:100%}
+#trace #picture text{font-family:Arial,sans-serif;font-weight:bold;text-anchor:middle}
+#trace .toolsPic{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:7px 0}
+#trace .toolsPic button{padding:7px 11px;font-size:13px}
+#trace #inspect{background:#fff2de;border-color:#efcc98;color:#72420a}
+#trace .pinbar{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}
+#trace .pinbar button{font-size:12px;padding:7px 9px}
+#trace .pinbar button[aria-pressed=true]{border-color:#106e71;background:#dff1ee;color:#095753}
+#trace .pinbar button.warn{background:#fff1db;border-color:#d58633;color:#6f3a04}
+#trace .wire{padding:15px;font-size:14px;line-height:1.5}
+#trace .wire h4{margin:0 0 8px}
+#trace .wire div{padding:11px 14px;border-radius:6px;background:white;border:1px solid #d0dde1}
+#trace .wire div+div{margin-top:8px}
+#trace .wire div.gap{border:1.5px dashed #c17a38;background:#fff7ed}
+#trace .wire div b{display:block}
+#trace #guideLine{font-size:12px;margin:7px 0;color:#795024}
+#trace .hint{margin-top:8px}
+#trace #observed{line-height:1.5}
+#trace .noteHeader{border-top:1px solid var(--line);padding-top:10px}
+#trace .meta a{font-weight:600}
+@media(max-width:840px){
+ #trace{padding:13px;width:96vw}
+ #trace .layout{grid-template-columns:1fr;gap:7px}
+ #trace .modes button{font-size:12px;padding:9px 2px}
+ #trace h2{font-size:18px}
+ #trace .caps{font-size:10px;letter-spacing:.7px}
+ #trace .part{font-size:11px}
+ #trace .band{gap:4px}
+ #trace .ports{padding:8px;gap:5px;font-size:12px}
+ #trace .ports button{font-size:12px}
+ #trace .legend{font-size:11px}
+ #trace #closeTrace{padding:7px}
+ #trace .pick button{font-size:13px}
+ #trace #guideLine{font-size:11px}
+ #trace .pinbar{gap:4px}
+}
+#trace .layout>div{min-width:0}
+#trace .toolsPic button:disabled{opacity:.48;cursor:initial}
+#trace #picInfo{font-size:13px;line-height:1.42;margin:7px 0}
+#trace .meta a{margin-left:12px}
+#trace .pick button.active{color:white}
+#trace #photoSelect button{padding:8px 2px}
+#trace .diagram g[data-zone].isOn text.symbol{fill:white}
+#trace .diagram g[data-zone] text{font-weight:700}
+#trace .pinbar button.warn[aria-pressed=true]{background:#824303;color:#fff}
 </style></head>
 <body><header><div class="brand"><div class="record"></div><b>NORP</b></div><i></i><strong>WarmTone</strong><small>Maintenance model</small><button class="push" id="export">Save view</button><button id="log">Field notes</button><button id="info">Guide</button></header>
 <main><section><nav id="nav"><button id="traceBtn">Thermocouples</button><button data-v="all">Overview</button><button data-v="man">Press top</button><button data-v="barrel">Barrel</button><button data-v="port">Mould elbows</button><select aria-label="Other assemblies" id="more"><option value="">Assemblies</option><option value="cart">Pre-plasticizer</option><option value="press">Hydraulic press</option><option value="trim">Trimmer & stackers</option><option value="hmi">Controls</option></select></nav>
@@ -40,33 +117,98 @@ export default String.raw`<!doctype html><html lang="en"><head><meta charset="ut
 <aside><div id="panel"></div><div class="common"><hr><p><b>Before access</b> · Follow the press-specific lockout procedure. Authorized personnel must isolate energy, control stored pressure and motion, verify isolation and allow hot parts to cool. Keep interlocks intact.</p><details><summary>Sources & limits</summary><p>Viryl MAN-00016, Rev. 3.00 (2017), pp. 14–18, 23–34, 44–48, 71, 82–84, 108, 158–159. Approximate geometry based on the manual, NORP photos and public machine photos. No serial-specific electrical drawing or measurements. Never use for fabrication, clearance checks or wiring assignments.</p><p><a target="_blank" rel="noopener" href="https://www.viryltech.com/warmtone">Viryl WarmTone</a> · <a target="_blank" rel="noopener" href="https://images.squarespace-cdn.com/content/v1/5ae9d708b40b9d739375594d/1534864262879-YUZAMKXEDM77H493UBF3/Viryl%2BTechnologies-26.jpg">Mould photo</a> · <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147" target="_blank" rel="noopener">OSHA 1910.147</a></p></details></div></aside></main>
 
 <dialog id="trace" aria-labelledby="traceTitle">
-<div class="line"><div><div class="caps">NORP / Process manifold</div><h2 id="traceTitle">Three thermocouples</h2></div><button id="closeTrace">Close</button></div>
+<div class="line"><div><div class="band"><span class="caps">NORP / Process manifold</span><span class="part">VT-CRS-0063 × 3</span></div><h2 id="traceTitle">Locate the thermocouples</h2></div><button id="closeTrace">Close</button></div>
+<p id="guideLine"><b>Planning only.</b> Probe ports and terminals are unverified. Leave fittings and leads connected. Authorized staff must lock out, cool, depressurize and verify isolation before access.</p>
+<div class="pick" id="pick"></div>
 <div class="layout">
 <div>
-<div class="pick" id="pick"></div>
+<div class="modes" id="mapModes">
+<button data-map="flow">Flow map</button><button data-map="photos">Shop photos</button><button data-map="signals">Wiring</button><button data-map="hmi">HMI</button>
+</div>
+<div id="flow">
+<div class="mapBlock">
+<svg class="diagram" viewBox="0 0 640 288" xmlns="http://www.w3.org/2000/svg" aria-label="Steam or cooling water flows left to right. One common inlet reading and two separate returns.">
+ <text x="320" y="30" class="tag">FLUID FLOW · FUNCTIONAL VIEW</text>
+ <g stroke="#a8bbc3" stroke-width="8" fill="none"><path d="M534 88H562V226H534M562 157H622"/></g>
+ <g tabindex="0" role="button" data-zone="0" aria-label="Select shared inlet" color="#007992">
+  <path class="track" d="M16 157H184M238 88H184V226H238"/>
+  <circle class="probe" cx="96" cy="157" r="26"/><text class="symbol" x="96" y="164">IN</text>
+  <text x="96" y="113">Input</text>
+ </g>
+ <g tabindex="0" role="button" data-zone="1" aria-label="Select upper return" color="#b34610">
+  <path class="track" d="M388 88H543"/>
+  <circle class="probe" cx="466" cy="88" r="26"/><text class="symbol" x="466" y="95">T</text>
+  <text x="466" y="53">Top</text>
+ </g>
+ <g tabindex="0" role="button" data-zone="2" aria-label="Select lower return" color="#7245ac">
+  <path class="track" d="M388 226H543"/>
+  <circle class="probe" cx="466" cy="226" r="26"/><text class="symbol" x="466" y="233">B</text>
+  <text x="466" y="278">Bottom</text>
+ </g>
+ <g fill="#203e4b"><path d="M28 146l17 11-17 11zM207 77l17 11-17 11zM207 215l17 11-17 11zM510 77l17 11-17 11zM510 215l17 11-17 11zM610 146l17 11-17 11z"/></g>
+ <g fill="#dfebee" stroke="#9eb9c0" stroke-width="2"><rect x="238" y="60" width="150" height="56" rx="9"/><rect x="238" y="198" width="150" height="56" rx="9"/></g>
+ <text x="313" y="95">Top mould</text><text x="313" y="233">Bottom mould</text>
+ <text x="84" y="209" class="tag">SUPPLY</text><text x="555" y="137" class="tag">RETURN</text>
+ <text x="322" y="163" class="tag">MOULDS</text>
+</svg>
+<p class="legend">Hose elbows · Viewed from the trimmer toward the barrel</p>
+<div class="ports">
+ <button data-zone="1" aria-label="Upper left outlet">OUT · Top</button><b>Top mould</b><button data-zone="0" aria-label="Upper right inlet">IN</button>
+ <button data-zone="0" aria-label="Lower left inlet">IN</button><b>Bottom mould</b><button data-zone="2" aria-label="Lower right outlet">OUT · Bottom</button>
+</div>
+</div>
+<p class="mini">Circles show measurement points in the flow. The four elbows are hose landmarks, not verified probe ports. Confirm the IN engravings and arrows on the machine. MAN-00016 pp. 30, 82, 108.</p>
+</div>
+<div id="photos" hidden>
+ <div class="switch" id="photoSelect"><button data-photo="0">Trimmer side</button><button data-photo="1">Overhead</button><button data-photo="2">New probes</button></div>
+ <div class="picbox" id="photoBox" style="margin-top:8px">
+  <svg id="picture" xmlns="http://www.w3.org/2000/svg" aria-label="NORP press photograph with inspection landmarks">
+   <image id="realPhoto" x="0" y="0" width="1536" height="865"/>
+   <g id="photoTrace" pointer-events="none"></g>
+   <g id="markers"></g>
+  </svg>
+ </div>
+ <div class="toolsPic"><button id="picMinus" aria-label="Zoom photo out">−</button><button id="picPlus" aria-label="Zoom photo in">+</button><button id="picReset">Fit photo</button><button id="hidePins">Hide labels</button><span class="mini">Drag to pan</span></div>
+ <div class="pinbar" id="pinbar"></div>
+ <p id="picInfo" aria-live="polite"></p>
+ <p class="mini">These landmarks apply to the photographed press. No photo identifies a specific probe channel. A dashed line follows a visible hose only.</p>
+</div>
+<div id="signals" hidden>
+ <div class="mapBlock wire">
+ <h4>Electrical path · Identification only</h4>
+ <div><b id="wireSensor"></b>VT-CRS-0063 · Process manifold thermocouple</div>
+ <div class="gap"><b>Unverified connections</b>Installed probe tag, cable ID, intermediate connections, panel, input channel and + / − terminals are unknown. Do not assign them by cable color or by the order of the readings.</div>
+ <div><b>Thermocouple input module</b>Confirm the module and input assignment for this press against the Viryl electrical drawing.</div>
+ <div><b id="wireRead"></b>The screen displays heating and cooling values from the same measurement point.</div>
+ </div>
+ <p class="mini">A screen label identifies the reported temperature. It cannot establish an electrical terminal. Confirm probe depth, thread, seal, torque and the entire signal path with Viryl before replacement.</p>
+</div>
+<div id="hmi" hidden>
 <div class="screen"><img id="example" alt="Temperature reading diagram"><div id="spots"></div></div>
 <p class="mini" id="caption"></p>
 <div class="switch"><button id="runExample">Run screen · p. 66</button><button id="detailExample">Heat/Cool Valves · p. 82</button></div>
 <p class="mini"><strong>On the press</strong> &nbsp; Run Screen → Heat/Cool Valves → Temperature Trend shows the last 20 minutes. Calibrate saves a new baseline. Leave it alone when viewing readings.</p>
 </div>
+</div>
 <div>
 <div id="bound"><div class="caps" id="which"></div><h3 id="what"></h3><p id="meaning"></p></div>
-<div class="hint"><b>Where does the wire end?</b>Viryl identifies the measurement. The exact probe fitting, cable path, panel and terminal numbers are missing from this manual. The model highlights the related plumbing only.</div>
+<div class="legendLeft"><b>Where to look on the manifold</b><span id="route"></span></div>
 <button id="jumpPipe" class="wide on">View process piping in 3D</button>
 <button id="jumpElbow" class="wide">Highlight fluid fittings in 3D</button>
-<div class="line" style="margin-top:12px"><b>Field notes</b><select id="pressPick" aria-label="Press for notes"><option>Press 1</option><option>Press 2</option></select></div>
+<div class="hint"><b>Verify before replacing</b>All three use VT-CRS-0063. The manual shows the fluid circuit. Exact threaded ports, insertion depth, sealing details and electrical terminals still need manufacturer confirmation.</div>
+<div class="line noteHeader"><b>Field notes</b><select id="pressPick" aria-label="Press for notes"><option>Press 1</option><option>Press 2</option></select></div>
 <div id="observed" class="mini"></div><button id="writeNote" class="wide">Record connections</button>
 </div></div>
 <div class="meta"><details><summary>What to request from Viryl</summary>
 <p class="request" id="askViryl"></p>
-<button id="copyText">Copy request</button><span id="copyStatus" role="status"></span>
+<button id="copyText">Copy request</button><a href="https://adapt.viryltech.com/" target="_blank" rel="noopener">Open ADAPT ↗</a><span id="copyStatus" role="status"></span>
 </details>
 <p class="mini"><strong>Before physical access</strong> &nbsp; Authorized staff must follow the press-specific lockout procedure, control stored energy and pressure, verify isolation and allow hot parts to cool. Leave unidentified wires connected.</p>
 <p class="mini">NORP diagrams based on Viryl WarmTone MAN-00016, Rev. 3.00 · pp. 14–15, 30, 66–67, 82–84, 108 and 200</p></div>
 </dialog>
 <dialog id="guide"><div class="line"><h2>Using the model</h2><button class="push" onclick="this.closest('dialog').close()">Close</button></div>
 <p>Click a label or assembly to focus. Drag freely through a full turn in either direction. Scroll, pinch or use + and − to zoom. Pan with Shift-drag, right-drag or two fingers. Reset returns to the selected view. Arrow keys rotate when the canvas has focus.</p>
-<h4>Identifying a set of three</h4><p>Start with the Viryl order line, part marking and press serial number. Match the reading to its group on the HMI. A quantity of three alone cannot identify the leads. Other sensors include feedthroat, die, premould, melt, hydraulic oil, press panel and knife.</p>
+<h4>VT-CRS-0063 · Process manifold</h4><p>Start with the Viryl order line, part marking and press serial number. Match the reading to its group on the HMI. A quantity of three alone cannot identify the leads. Other sensors include feedthroat, die, premould, melt, hydraulic oil, press panel and knife.</p>
 <p>Mould elbow colors indicate fluid direction and return group. The process manifold view uses NORP photographs for orientation. The barrel colors identify heater zones. All marker positions and routes are schematic. No electrical pinout, wire color, polarity, insertion depth or sensor type is inferred.</p>
 <h4>Record the actual connections</h4><p>Use Field notes for each press. Have qualified staff compare existing cable IDs and both ends to the correct Viryl drawing. Record the tag, connector, input and drawing revision. If any part is uncertain, leave it connected and ask Viryl for the thermocouple termination schedule for that serial number.</p>
 <p><a href="https://www.viryltech.com/after-sales-service" target="_blank" rel="noopener">Viryl after-sales service ↗</a></p><button class="wide" id="mobileSave">Save labeled view as PNG</button></dialog>
@@ -203,12 +345,10 @@ for(let i of sides)for(let j of sides){
  cy(14.32,y+i*1.91,z*1.22,.76,1.23,gold,6);
  let a=[14.32,y+i*2.48,z*1.22],b=[14.7,y+i*4.1,z*1.32];
  rod(a,b,.77,iron,10);part='';
- if(i>0){
+ // Separate cutaway ends. The installed hose routes have not been established.
  G='hose';
- hose([b,[15,62,z*1.4],[16,72+j*3,z*1.6],[16,72+j*3,-9],[16,67,-15],[15,64,-15]],.62,black,14);
- cy(15,64,-15,.81,1.32,steel,12);
+ rod(b,[15,y+i*6,z*1.5],.62,black,14);
  G='pipes';
- }
 }
 G='frame';
 for(let i of sides)for(let j of sides){cy(i*10,65,j*10,2.56,3.9,enamel,6);cy(i*10,67,j*10,1.68,.2,steel)}
@@ -370,14 +510,14 @@ function updatePanel(){
  let html='<div class="caps">'+(sensor?'Thermocouples / '+(b?'Barrel':'Heat & cool'):view==='all'?'New Orleans Record Press':'Assembly reference')+'</div>';
  if(m){
  html='<div class="caps">NORP / Press top</div><h1>Process manifold</h1><p>View from the barrel end, looking toward the trimmer. Find the rigid pipes by the brick wall, left of the tall cylinder. The cream valve bank to the right operates air lines.</p>';
- html+=wide('Zoom to process piping','man','detail')+wide('Reset to overhead view','man')+'<h4>Heat/Cool Valves Details</h4><p class="mini">Select a reading to see the associated fluid elbows from the trimmer side. Colors show fluid connections only.</p>';
+ html+='<button id="shopPhotos" class="wide on">Shop photos · Zoom in</button>'+wide('Zoom to process piping','man','detail')+wide('Reset to overhead view','man')+'<h4>Heat/Cool Valves Details</h4><p class="mini">Select a reading to see the associated fluid elbows from the trimmer side. Colors show fluid connections only.</p>';
  for(let n=0;n<3;n++)html+=row(short[n],names[n],['Two mould inlets','Upper return','Lower return'][n],'port',keys[n],colors[n]);
- html+=note('Probe locations still unknown','No lead is positively identified. A fitting on the side of a pipe is not enough to identify a sensor. Confirm the Viryl part number, wire tags and drawing before disconnecting anything.')+refs('30, 82–84, 108, 200');
+ html+=note('VT-CRS-0063 · Three manifold probes','Hoses are cut short in this view. Actual probe ports and cable routes remain unverified. Check the serial-specific drawings before replacement.')+refs('30, 82–84, 108, 200');
  }else  if(view==='all'){
  html+='<h1>Viryl WarmTone</h1><p>Select a station on the model or start with one of the two groups of three temperature readings.</p><h4>Locate thermocouples</h4>'+
  row('01','Mould manifold','Common inlet and two outlets','man')+row('02','Barrel zones 1–3','Pre-plasticizer · faults 1220–1222','barrel')+
  '<h4>Check orientation</h4>'+row('03','Mould elbows','View from the trimmer toward the barrel','port')+
- note('Which leads did Viryl send?','Match the part number and press serial to the order or wiring drawing. Both groups have three sensors. The model cannot identify the shipment.')+refs('23–34, 71, 84, 108, 158');
+ note('VT-CRS-0063 · Process manifold','The three manifold thermocouples measure one supply and two returns. Barrel sensors are separate. Confirm fit for the press serial number.')+refs('23–34, 71, 84, 108, 158');
  }else if(sensor){
  html+='<h1>'+(port?'Mould elbows':b?'Barrel zones':'Mould manifold')+'</h1><p>'+(port?'Reset for the view from the trimmer toward the pre-plasticizer. Upper right and lower left are inlets. Confirm the IN engravings and arrows.':b?'Follow the inclined barrel from the hopper toward the die. Select a heater zone to see its HMI fault number.':'Look on top of the hydraulic press for the steam and water manifold. The three readings track fluid moving through the moulds.')+'</p>';
  html+='<h4>'+(b?'Pre-Plasticizer Details':port?'Fluid connections':'Heat/Cool Valves Details')+'</h4>';
@@ -389,7 +529,8 @@ function updatePanel(){
  html+='<button class="wide" id="record">Record physical connections</button>'+refs(b?'24, 71, 158–159':'30, 82–84, 108');
  }else{let d=details[view];html+='<h1>'+d[0]+'</h1><p>'+d[1]+'</p>'+wide(d[4],d[3])+wide('Whole machine','all')+refs(d[2])}
  panel.innerHTML=html;panel.parentNode.scrollTop=0;
- if($('showRead'))$('showRead').onclick=openTrace;
+ if($('showRead'))$('showRead').onclick=()=>{openTrace();setMap('hmi')};
+ if($('shopPhotos'))$('shopPhotos').onclick=()=>{openTrace();setMap('photos')};
  if($('record'))$('record').onclick=()=>openNotes(i<0?b?3:0:i);
  $('viewname').textContent=modes[view][0]+' / 3D';$('badge').textContent=port?'Fluid fittings · Reset for IN / OUT':m?'Piping only · Probe positions unknown':b?'Zone areas · Probe holes unverified':'Approximate layout · No wiring shown';
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===view));$('more').value=details[view]?view:'';
@@ -482,14 +623,14 @@ function form(){
  let key=machine.value+' / '+names[channel.value],a=machine.value+' serial';
  fields.innerHTML='<div class="grid">'+['Press serial','Viryl part number','Sensor end / tag','Connector / cable ID','Panel / module / input','Drawing number & revision'].map((t,i)=>'<label>'+t+'<input id="n'+i+'" autocomplete="off"></label>').join('')+'</div><label>Observed routing, photo references and open questions<textarea id="n6" rows="4"></textarea></label><br>';
  $('saved').textContent='';
- for(let i=0;i<7;i++){let el=$('n'+i),k=i===0?a:key+' / '+el.parentNode.textContent;el.value=data[k]||'';el.oninput=()=>{data[k]=el.value;try{localStorage.setItem(storageKey,JSON.stringify(data));$('saved').textContent='Saved in this browser'}catch{$('saved').textContent='Session only · export before closing'}}}
+ for(let i=0;i<7;i++){let el=$('n'+i),k=i===0?a:key+' / '+el.parentNode.textContent;el.value=data[k]??(i===1&&+channel.value<3?'VT-CRS-0063':'');el.oninput=()=>{data[k]=el.value;try{localStorage.setItem(storageKey,JSON.stringify(data));$('saved').textContent='Saved in this browser'}catch{$('saved').textContent='Session only · export before closing'}}}
 }
 function openNotes(i){channel.value=String(i);form();$('notes').showModal()}
 machine.onchange=channel.onchange=form;
 $('log').onclick=()=>openNotes(keys.includes(sel)?keys.indexOf(sel):view==='barrel'?3:choice);
 $('info').onclick=()=>$('guide').showModal();
 function save(blob,name){let a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
-$('download').onclick=()=>save(new Blob(['NORP / WarmTone field notes — verify against serial-specific drawings\n'+new Date().toLocaleString()+'\n\n'+Object.keys(data).sort().map(k=>k+' — '+data[k]).join('\n')],{type:'text/plain'}),'WarmTone-notes.txt');
+$('download').onclick=()=>save(new Blob(['NORP / WarmTone field notes — verify against serial-specific drawings · Process manifold VT-CRS-0063\n'+new Date().toLocaleString()+'\n\n'+Object.keys(data).sort().map(k=>k+' — '+data[k]).join('\n')],{type:'text/plain'}),'WarmTone-notes.txt');
 $('mobileSave').onclick=$('export').onclick=()=>{
  draw();let pic=document.createElement('canvas');pic.width=W;pic.height=H+Math.round(88*ratio);let c=pic.getContext('2d');c.fillStyle='#edf2f4';c.fillRect(0,0,pic.width,pic.height);c.drawImage(can,0,0);c.scale(ratio,ratio);let h=H/ratio,w=W/ratio;c.fillStyle='#192932';c.fillRect(0,h,w,90);c.fillStyle='white';c.font='bold 16px Arial';c.fillText('NORP    /    WarmTone    /    '+modes[view][0]+(keys.includes(sel)?'   ·   '+names[keys.indexOf(sel)]:''),15,h+27,w-30);c.font='13px Arial';c.fillText('Schematic only. Colors identify fluid paths or zones. Verify on the press.',15,h+50,w-30);c.fillText('No wiring assignments. Follow press-specific lockout procedures.',15,h+70,w-30);
  pic.toBlob(b=>save(b,'WarmTone-'+view+(sel?'-'+sel:'')+'.png'))
@@ -507,7 +648,7 @@ function observed(){
   const line=document.createElement('div'),b=document.createElement('strong');
   b.textContent=title+' · ';line.append(b, (data[pref+key]||'').trim()||'Unverified');$('observed').append(line);
  }
- $('askViryl').textContent='Hi Viryl, we received three replacement leads for our WarmTone, serial '+(data[machine.value+' serial']||'[press serial]')+'. Can you confirm which sensors these parts fit? For the process manifold, please send a marked photo or assembly drawing identifying the common inlet, top mould outlet and bottom mould outlet probes. For each one, please include the cable tag, connector or junction, panel, input module, channel, terminal numbers and polarity for this serial. We have MAN-00016 Rev. 3.00. Thank you, New Orleans Record Press.';
+ $('askViryl').textContent='Hi Viryl, for WarmTone serial '+(data[machine.value+' serial']||'[press serial]')+', please confirm fitment of three VT-CRS-0063 thermocouples. Can you mark the exact Input, Top and Bottom ports on a photo or piping drawing for this build? Please include the approved replacement procedure, insertion depth, thread, seal and torque. For each probe, please show the cable tag and route, junctions, panel, input module, channel, terminal numbers, sensor type and polarity on the applicable electrical drawing, with revision.';
  $('copyStatus').textContent='';
 }
 function pickTC(i){
@@ -528,7 +669,7 @@ function pickTC(i){
   }
  }
  $('writeNote').textContent='Record '+labelsTC[i]+' connections';
- observed();
+ observed();updateMap(i);
 }
 for(let k=0;k<3;k++)for(let id of ['pick','spots']){
  let b=document.createElement('button');b.onclick=()=>pickTC(k);b.setAttribute('aria-label',labelsTC[k]+' · '+names[k]);if(id==='pick')b.textContent=labelsTC[k];$(id).append(b);
@@ -544,6 +685,123 @@ $('notes').addEventListener('close',()=>{if(tr.open){$('pressPick').value=machin
 $('copyText').onclick=async()=>{try{await navigator.clipboard.writeText($('askViryl').textContent);$('copyStatus').textContent=' Copied'}catch{let r=document.createRange();r.selectNodeContents($('askViryl'));window.getSelection().removeAllRanges();window.getSelection().addRange(r);$('copyStatus').textContent=' Use Copy on the selected text'}};
 $('runExample').onclick=()=>{detailShown=false;pickTC(choice)};
 $('detailExample').onclick=()=>{detailShown=true;pickTC(choice)};
+const routes=[
+ 'From the trimmer, find the upper-right and lower-left IN elbows. On the drawing, trace both feeds back to their shared supply on top of the press. Look for one reading upstream of the split.',
+ 'From the trimmer, the upper-left elbow is the top mould return. Follow its path on the drawing toward the pipe manifold above the press. Look for the upper return before it joins the other return.',
+ 'From the trimmer, the lower-right elbow is the bottom mould return. Follow its path on the drawing toward the pipe manifold above the press. Look for the lower return before the returns join.'
+];
+function updateMap(i){
+ tr.querySelectorAll('[data-zone]').forEach(el=>{
+  const active=+el.dataset.zone===i;
+  el.classList.toggle(el.tagName==='BUTTON'?'active':'isOn',active);
+  el.setAttribute('aria-pressed',active);
+ });
+ $('route').textContent=routes[i];
+ $('wireSensor').textContent=names[i];
+ $('wireRead').textContent='HMI · Heat/Cool Valves → '+labelsTC[i];
+}
+tr.querySelectorAll('[data-zone]').forEach(el=>{
+ el.onclick=()=>pickTC(+el.dataset.zone);
+ if(el.tagName!=='BUTTON')el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickTC(+el.dataset.zone)}};
+});
+Array.from($('pick').children).forEach((b,i)=>b.style.setProperty('--dot',colors[i]));
+const shops=[
+ {src:'return-view',w:1536,h:865,info:'Trimmer side, looking toward the barrel. Follow the dashed hose past the tan tape. The question mark shows a fitting with a thin line. Its function is unknown.',pins:[
+ ['A','Hose clamp',456,644,'The heavy black hose rises from a metal coupling near the upper mould. The dashed line shows its visible course, not a thermocouple wire.'],
+ ['B','Tan tape',692,534,'Use the tan band to distinguish this hose from the taller black loop behind it.'],
+ ['C','Pipe tee',998,663,'Below the right-hand silver hose clamp, the hose meets a tee near the frame. The tee is a landmark only.'],
+ ['?','Unidentified fitting',1037,702,'A small fitting with a light-colored end and a thin line is visible on the right of the tee. It could be unrelated. No tag or drawing confirms a sensor here. Leave it connected.']
+ ]},
+ {src:'barrel-view',w:1536,h:865,info:'Overhead from the barrel end. The process pipes are on the left. The bank of small air lines on the right is a separate assembly.',pins:[
+ ['A','Process piping',375,141,'The rigid steam and water piping sits behind the moulds on top of the press. This is the area identified on manual pages 30 and 200.'],
+ ['B','Angled valve',580,174,'Use this slanted metal valve beside the rigid piping to orient the 3D press-top view. No sensor port is confirmed on the valve.'],
+ ['C','Air valve bank',904,252,'The cream block with many small tubes is the pneumatic manifold. The three process readings belong to the steam and water circuit.'],
+ ['D','Barrel',829,804,'The inclined metal barrel has its own heater-zone sensors. These are separate from the process manifold probes.']
+ ]},
+ {src:'probes',w:865,h:1536,info:'Three replacement probes. Use this view for visual comparison only. The photo does not establish insertion depth, thread size, polarity or which lead serves each reading.',pins:[
+ ['A','Probe tip',421,516,'Short metal sensing end. The amount of tip showing in this photo is not an installation depth.'],
+ ['B','Brass fitting',363,837,'The hex fitting is visible, but the thread and required seal cannot be determined from the photo.'],
+ ['C','Lead',713,661,'Brown insulated leads are coiled together. The electrical ends and identifying tags are outside this view.']
+ ]}
+];
+const photoSvg=$('picture'),paper=$('realPhoto');
+let shopIndex=-1,photoZoom=1,midX=0,midY=0,markerIndex=-1,pinsVisible=true,photoDrag=null;
+function photoDraw(){
+ const d=shops[shopIndex],width=Math.max(d.w,d.h*16/9)/photoZoom,height=width*9/16;
+ const bound=(x,n,w)=>w>=n?n/2:Math.max(w/2,Math.min(n-w/2,x));
+ midX=bound(midX,d.w,width);midY=bound(midY,d.h,height);
+ photoSvg.setAttribute('viewBox',[midX-width/2,midY-height/2,width,height].join(' '));
+ $('picMinus').disabled=photoZoom<=1;$('picPlus').disabled=photoZoom>=10;
+ $('hidePins').textContent=pinsVisible?'Hide labels':'Show labels';
+ $('photoTrace').innerHTML=pinsVisible&&shopIndex===0?'<path d="M455 641 C480 560 417 488 434 484 S617 562 720 536 S972 375 1004 546" fill="none" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" stroke-dasharray="7 6"/>':'';
+ const size=width/(photoSvg.clientWidth||600);
+ $('markers').innerHTML=pinsVisible?d.pins.map(([sym,name,x,y],j)=>{
+  const sign=sym==='?'?1:x>d.w*.6?-1:1,vy=y>d.h*.72?-1:1,dx=sign*22,dy=vy*24;
+  const ink=sym==='?'?'#995000':'#085f63';
+  return '<g data-pin="'+j+'" style="cursor:pointer" transform="translate('+x+' '+y+') scale('+size+')"><title>'+name+'</title><path d="M0 0L'+dx+' '+dy+'" stroke="#fff" stroke-width="2"/><circle r="5" fill="'+ink+'" stroke="#fff" stroke-width="2"/><circle cx="'+dx+'" cy="'+dy+'" r="13" fill="'+ink+'" stroke="#fff" stroke-width="2"/><text x="'+dx+'" y="'+(dy+5)+'" font-size="14" fill="white">'+sym+'</text></g>'
+ }).join(''):'';
+ Array.from($('pinbar').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===markerIndex));
+}
+function focusLandmark(j){
+ const d=shops[shopIndex];markerIndex=j;
+ if(j<0){midX=d.w/2;midY=d.h/2;photoZoom=1;$('picInfo').textContent=d.info}
+ else {const pin=d.pins[j];midX=pin[2];midY=pin[3];photoZoom=pin[0]==='?'?5:3;pinsVisible=true;$('picInfo').textContent=pin[1]+' · '+pin[4]}
+ photoDraw();
+}
+function showShop(k){
+ const d=shops[k];shopIndex=k;pinsVisible=true;
+ tr.querySelectorAll('[data-photo]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.photo===k));
+ paper.setAttribute('width',d.w);paper.setAttribute('height',d.h);
+ paper.setAttribute('href','/staff/warmtone/'+d.src+'.webp');
+ photoSvg.setAttribute('aria-label',d.info);
+ $('pinbar').replaceChildren();
+ d.pins.forEach(([sym,name],j)=>{
+  const b=document.createElement('button');if(sym==='?')b.className='warn';
+  b.textContent=sym+' · '+name;b.onclick=()=>focusLandmark(j);$('pinbar').append(b);
+ });
+ focusLandmark(-1);
+}
+paper.onerror=()=>{$('picInfo').textContent='Photo unavailable. Reload the viewer to try again.'};
+function setMap(tab){
+ tr.querySelectorAll('[data-map]').forEach(b=>{
+  const yes=tab===b.dataset.map;b.setAttribute('aria-pressed',yes);$(b.dataset.map).hidden=!yes;
+ });
+ if(tab==='photos'){if(shopIndex<0)showShop(0);else photoDraw()}
+}
+tr.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>setMap(b.dataset.map));
+tr.querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>showShop(+b.dataset.photo));
+$('picReset').onclick=()=>focusLandmark(-1);
+$('hidePins').onclick=()=>{pinsVisible=!pinsVisible;photoDraw()};
+function photoMagnify(factor,x=0,y=0){
+ const d=shops[shopIndex],old=photoZoom;
+ photoZoom=Math.max(1,Math.min(10,old*factor));
+ const shift=Math.max(d.w,d.h*16/9)*(1/old-1/photoZoom);
+ midX+=x*shift;midY+=y*shift;photoDraw();
+}
+$('picPlus').onclick=()=>photoMagnify(1.5);
+$('picMinus').onclick=()=>photoMagnify(1/1.5);
+photoSvg.addEventListener('wheel',e=>{
+ e.preventDefault();const r=photoSvg.getBoundingClientRect();
+ photoMagnify(Math.exp(-e.deltaY*.002),(e.clientX-r.left)/r.width-.5,(e.clientY-r.top-r.height/2)/r.width);
+},{passive:false});
+photoSvg.onpointerdown=e=>{
+ if(!e.isPrimary)return;
+ const pin=e.target.closest('[data-pin]');
+ photoDrag={x:e.clientX,y:e.clientY,u:midX,v:midY,j:pin?+pin.dataset.pin:-1};
+ photoSvg.setPointerCapture(e.pointerId);
+};
+photoSvg.onpointermove=e=>{
+ if(!photoDrag||!e.isPrimary)return;
+ const {x,y,u,v}=photoDrag,scale=photoSvg.viewBox.baseVal.width/photoSvg.clientWidth;
+ if(Math.hypot(e.clientX-x,e.clientY-y)>4)photoDrag.j=-1;
+ midX=u-(e.clientX-x)*scale;midY=v-(e.clientY-y)*scale;photoDraw();
+};
+photoSvg.onpointerup=e=>{if(e.isPrimary&&photoDrag){const j=photoDrag.j;photoDrag=null;if(j>=0)focusLandmark(j)}};
+photoSvg.onpointercancel=()=>{photoDrag=null};
+new ResizeObserver(()=>{if(shopIndex>=0&&photoSvg.clientWidth)photoDraw()}).observe(photoSvg);
+let initialView='flow';
+try{const requested=new URLSearchParams(window.parent.location.search).get('view');if(['photos','signals','hmi'].includes(requested))initialView=requested}catch{}
 openTrace();
+setMap(initialView);
 </script></body></html>
 `;
