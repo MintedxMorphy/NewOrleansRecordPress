@@ -2,6 +2,7 @@
 
 import { FormEvent, PointerEvent, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { HELP_STORAGE_KEY, type HelpMemory, type StoredHelpMessage } from '@/lib/warmtone-manual/memory';
+import { ModelButton, WarmtoneModel } from './WarmtoneModel';
 
 type ChatMessage = StoredHelpMessage;
 
@@ -162,9 +163,9 @@ export function WarmtoneHelpClient({
   }, [hydrated]);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || window.location.hash === '#model') return;
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, busy, hydrated]);
+  }, [messages.length, busy, hydrated]);
 
   const canSend = useMemo(
     () => (input.trim().length > 0 || pendingImages.length > 0) && !busy && !addingPhotos,
@@ -334,10 +335,14 @@ export function WarmtoneHelpClient({
 
   return (
     <main style={S.main}>
+      <WarmtoneModel />
       <header style={S.header}>
         <div>
           <div style={S.kicker}>Viryl WarmTone MK1 · PRS00007</div>
-          <h1 style={S.title}>WarmTone Help</h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <h1 style={S.title}>WarmTone Help</h1>
+            <ModelButton />
+          </div>
           <p style={S.subtitle}>
             Shop-floor tech support from the owners manual. Anyone at NORP can continue this same thread on any computer.
           </p>
@@ -512,6 +517,12 @@ export function WarmtoneHelpClient({
           </div>
         </div>
       </form>
+      {messages.length > 0 && (
+        <div style={{ marginTop: 14, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+          <ModelButton />
+          <span style={{ color: '#a6b2b4', fontSize: 13 }}>Explore the press and locate thermocouple zones.</span>
+        </div>
+      )}
       <p style={S.hint}>
         This is the shop-wide WarmTone thread — it follows the press, not one computer. Paste a screenshot, drop a photo, or tap Photo.
         Up to 3 per question. Clear shop thread wipes the conversation for everyone; plant notes stay.
@@ -534,6 +545,7 @@ const S: Record<string, CSSProperties> = {
   },
   header: {
     display: 'flex',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     gap: 20,
     alignItems: 'flex-start',
