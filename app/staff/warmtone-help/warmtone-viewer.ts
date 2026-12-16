@@ -1,17 +1,69 @@
 // Static, shop-authored document. Keep all user input outside the HTML source.
-export default String.raw`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NORP · WarmTone | Press top revision</title>
+export default String.raw`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NORP · WarmTone | Manifold readings</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf1f3;color:#182832;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--accent:#075e62;--line:#d6e0e5;--muted:#526471}button,select,input,textarea{font:inherit;color:inherit}button,select{cursor:pointer;border:1px solid var(--line);background:white;border-radius:7px;font-weight:600;padding:9px 12px}button:hover,select:hover{background:#ecf5f5;border-color:#96bfc0}button:active{transform:translateY(1px)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #13b59b}button.on{color:#fff;background:var(--accent);border-color:var(--accent)}header{display:flex;height:66px;background:#15242e;color:white;align-items:center;gap:16px;padding:0 22px}header b{font-size:17px;letter-spacing:1.5px}header strong{font-size:19px;letter-spacing:-.5px}header small{color:#bfced3;font-size:13px}header i{height:25px;width:1px;background:#49606c}header button{background:#253944;color:#e7f0f2;border-color:#455a64;font-size:13px}header button:hover{background:#34505c}.brand{display:flex;align-items:center;gap:9px}.record{height:34px;width:34px;border-radius:50%;background:radial-gradient(circle,#17242e 1px,#ff814b 2px 6px,transparent 7px),repeating-radial-gradient(circle,#cdd6d9 0 1px,transparent 1.6px 3.4px);border:1px solid white}.push{margin-left:auto}main{display:grid;grid-template-columns:minmax(0,1fr) 356px;height:calc(100dvh - 66px)}section{display:flex;min-height:0;flex-direction:column;min-width:0}nav,.foot{display:flex;align-items:center;gap:6px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line);overflow:auto;flex-shrink:0;white-space:nowrap}nav button,nav select{font-size:13px;padding:9px 11px;border-color:transparent;background:#edf2f4}nav select{max-width:160px}#stage{flex:1;position:relative;min-height:0;overflow:hidden;background:radial-gradient(ellipse at center,#fbfcfd88,#e5ecefa6),radial-gradient(#b2c3cf 1px,transparent 1px);background-size:100% 100%,19px 19px;user-select:none;-webkit-user-select:none}#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}#stage canvas:active{cursor:grabbing}.tools,.badge,.viewname,.direction{position:absolute;display:flex;align-items:center;gap:5px}.viewname{top:15px;left:18px;pointer-events:none;color:#44596a}.caps,.viewname,h4{font:600 11px ui-monospace,Menlo,monospace;letter-spacing:1.3px;text-transform:uppercase}h4{margin:21px 0 9px;color:#526574}.tools{right:14px;bottom:15px;box-shadow:0 2px 8px #172e3b10;border-radius:8px;background:white;padding:3px}.tools button{padding:6px 10px;border:0;font-size:17px}.tools #fit{font-size:13px}.tools output{font:12px monospace;min-width:40px;text-align:center}.badge{bottom:18px;left:17px;pointer-events:none;font-size:12px;font-weight:600;color:#704624;background:#fff3e4;padding:7px 9px;border:1px solid #eedac0;border-radius:6px}.direction{right:15px;top:11px}.direction select{font-size:12px;padding:6px}.foot{border-top:1px solid var(--line);border-bottom:none;justify-content:space-between;gap:14px;font-size:12px;color:var(--muted);min-height:49px}.foot label{font-weight:600;display:flex;align-items:center;gap:4px}.foot input{accent-color:var(--accent)}aside{background:#fff;border-left:1px solid var(--line);overflow-y:auto;padding:23px 21px 30px}h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:-.7px;margin:7px 0 10px}h2{font-size:18px;letter-spacing:-.4px}p{line-height:1.5;color:#475b68;font-size:14px}.caps{color:#0a706d}button.row{display:flex;width:100%;text-align:left;gap:11px;align-items:center;margin:7px 0;padding:12px 11px}.row span:nth-child(2){flex:1}.row small{display:block;font-size:12px;font-weight:400;color:var(--muted);line-height:1.4;margin-top:3px}.row em{font:18px Arial;color:#58717d}.num{display:grid;place-items:center;border-radius:6px;width:36px;height:36px;background:#e7f2f2;color:#075e62;font:700 12px ui-monospace,monospace}.row.chosen{border-color:#128581;background:#eff9f8}.hint{border-left:3px solid #ee8c43;background:#fff6ea;padding:11px 12px;margin:17px 0 14px;color:#714329;font-size:13px;line-height:1.5}.hint b{display:block;margin-bottom:3px}hr{border:0;border-top:1px solid var(--line);margin:18px 0}.mini,details p{font-size:12px;color:var(--muted);line-height:1.52}summary{font-weight:600;cursor:pointer;padding:10px 0}a{color:var(--accent)}.wide{width:100%;margin:7px 0;font-size:13px;padding:10px}dialog{width:min(700px,94vw);color:inherit;border:0;border-radius:14px;padding:22px;box-shadow:0 18px 55px #17232a44;max-height:90dvh}dialog::backdrop{background:#0c1b28a6}.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}input:not([type=checkbox]),textarea{border:1px solid #c7d5dc;padding:9px;border-radius:5px;min-width:0;width:100%;font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}dialog label{font:600 12px system-ui;color:#41545e}dialog input,textarea{display:block;margin-top:5px;font-weight:400}dialog p{margin:10px 0}dialog h4{margin:18px 0 5px}.common{padding:10px 0 0}.common p{font-size:12px}#saved{font-size:12px;color:var(--accent)}[hidden]{display:none!important}
 @media(max-width:1100px){main{grid-template-columns:minmax(0,1fr) 310px}aside{padding:18px 15px}nav{padding:10px}nav button,nav select{font-size:12px;padding:9px}.foot{flex-wrap:wrap;gap:4px 12px}.foot span{flex-basis:100%}header small{display:none}.badge{font-size:11px;max-width:45%}}
 @media(max-width:840px){header{height:54px;padding:0 12px;gap:10px}header b{font-size:14px}header strong{font-size:16px}.record{width:26px;height:26px}header button{padding:7px;font-size:12px}main{display:block;height:auto}section{height:66dvh;min-height:420px}aside{border-top:1px solid var(--line);overflow:visible;padding:18px}.foot{padding:8px 12px}.badge{bottom:11px;left:9px;max-width:46%;font-size:10px}.tools{bottom:10px;right:9px}.tools button{padding:5px 8px}.viewname{font-size:10px;letter-spacing:.5px;top:17px;left:10px}.direction{top:9px;right:9px}nav{flex-wrap:wrap;gap:4px;padding:6px 8px}nav button,nav select{padding:7px;font-size:12px}aside h1{font-size:22px}#export{display:none}.foot span{font-size:11px}}
 @media(max-width:470px){header .brand,header i{display:none}header{gap:6px;padding:0 8px}header strong{font-size:15px}.foot{gap:3px 6px} .badge{max-width:41%}.tools button{padding:5px 6px}}
+
+#trace{width:min(1020px,96vw);padding:24px;max-height:94dvh}
+#trace .line{justify-content:space-between}#trace h2{font-size:24px;margin-top:5px}
+#trace .layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;margin:18px 0 12px}
+#trace .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+#trace .pick button{font-weight:700;padding:11px 4px}
+#trace button.active{background:var(--ink);color:white;border-color:var(--ink)}
+#trace .screen{position:relative;isolation:isolate;background:#838383;border-radius:6px;overflow:hidden;}
+#trace img{width:100%;display:block}
+#trace .screen button{position:absolute;padding:0;border:2px solid white;box-shadow:0 0 0 2px #1119;background:#ffffff0e;border-radius:3px}
+#trace .screen .active{box-shadow:0 0 0 4px var(--ink),0 0 0 999px #10222b55;background:transparent;z-index:1}
+#trace .screen button:focus-visible{outline:3px solid #ffc62a;outline-offset:4px}
+#trace .switch{display:flex;padding:4px;gap:4px;background:#edf2f4;border-radius:7px}
+#trace .switch button{flex:1;font-size:12px;border-color:transparent;background:transparent}
+#trace .switch button[aria-pressed=true]{color:var(--accent);background:white;box-shadow:0 1px 3px #10222b20}
+#trace h3{font-size:20px;margin:7px 0}
+#trace .hint{margin:9px 0 11px}
+#trace #bound{padding:0 0 0 12px;border-left:4px solid var(--ink);margin:2px 0 15px}
+#trace .mini{font-size:12px;margin:7px 0}
+#trace .mini strong{color:#234456}#trace .meta{border-top:1px solid var(--line);padding-top:6px}
+#trace summary{color:var(--accent)}
+#trace select{font-size:13px;padding:6px}
+#trace .wide{margin:4px 0}#trace #observed{overflow-wrap:anywhere}
+#trace .request{background:#eef4f6;padding:12px;border-radius:7px;user-select:text}
+#traceBtn{color:#065e5e;background:#dbf2ef;border-color:#b3d9d5}
+@media(max-width:800px){#trace{padding:15px} #trace .layout{grid-template-columns:1fr;gap:10px;margin:13px 0 10px}#trace h2{font-size:19px}#trace .pick{margin-bottom:8px}#trace .pick button{padding:8px 3px}#trace .switch button{padding:8px 1px}#trace .line{gap:3px}#trace #bound{margin-bottom:8px}}
 </style></head>
 <body><header><div class="brand"><div class="record"></div><b>NORP</b></div><i></i><strong>WarmTone</strong><small>Maintenance model</small><button class="push" id="export">Save view</button><button id="log">Field notes</button><button id="info">Guide</button></header>
-<main><section><nav id="nav"><button data-v="all">Overview</button><button data-v="man">Press top</button><button data-v="barrel">Barrel</button><button data-v="port">Mould elbows</button><select aria-label="Other assemblies" id="more"><option value="">Assemblies</option><option value="cart">Pre-plasticizer</option><option value="press">Hydraulic press</option><option value="trim">Trimmer & stackers</option><option value="hmi">Controls</option></select></nav>
+<main><section><nav id="nav"><button id="traceBtn">Thermocouples</button><button data-v="all">Overview</button><button data-v="man">Press top</button><button data-v="barrel">Barrel</button><button data-v="port">Mould elbows</button><select aria-label="Other assemblies" id="more"><option value="">Assemblies</option><option value="cart">Pre-plasticizer</option><option value="press">Hydraulic press</option><option value="trim">Trimmer & stackers</option><option value="hmi">Controls</option></select></nav>
 <div id="stage"><canvas id="scene" tabindex="0" aria-label="WarmTone 3D model. Use arrow keys to orbit, plus and minus to zoom, and Home to reset."></canvas><div class="viewname" id="viewname"></div><div class="direction"><select id="angle" aria-label="Camera direction"><option value="">View angle</option><option value="default">Default angle</option><option value="0">Operator side</option><option value="1">Trimmer side</option><option value="2">Rear</option><option value="3">Hopper side</option><option value="4">From above</option><option value="5">From below</option></select></div>
 <div class="badge" id="badge"></div><div class="tools"><button id="minus" aria-label="Zoom out">−</button><output id="mag">100%</output><button id="plus" aria-label="Zoom in">+</button><button id="fit">Reset view</button></div></div>
 <div class="foot"><span>Drag to orbit · Scroll or pinch to zoom · Shift + drag to pan</span><label><input type="checkbox" id="labels" checked> Labels</label><label id="opt"><input type="checkbox" id="isolate" checked> <b id="layer">Guard frame</b></label><label id="colorOpt" hidden><input type="checkbox" id="color" checked> Colors</label></div></section>
 <aside><div id="panel"></div><div class="common"><hr><p><b>Before access</b> · Follow the press-specific lockout procedure. Authorized personnel must isolate energy, control stored pressure and motion, verify isolation and allow hot parts to cool. Keep interlocks intact.</p><details><summary>Sources & limits</summary><p>Viryl MAN-00016, Rev. 3.00 (2017), pp. 14–18, 23–34, 44–48, 71, 82–84, 108, 158–159. Approximate geometry based on the manual, NORP photos and public machine photos. No serial-specific electrical drawing or measurements. Never use for fabrication, clearance checks or wiring assignments.</p><p><a target="_blank" rel="noopener" href="https://www.viryltech.com/warmtone">Viryl WarmTone</a> · <a target="_blank" rel="noopener" href="https://images.squarespace-cdn.com/content/v1/5ae9d708b40b9d739375594d/1534864262879-YUZAMKXEDM77H493UBF3/Viryl%2BTechnologies-26.jpg">Mould photo</a> · <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147" target="_blank" rel="noopener">OSHA 1910.147</a></p></details></div></aside></main>
+
+<dialog id="trace" aria-labelledby="traceTitle">
+<div class="line"><div><div class="caps">NORP / Process manifold</div><h2 id="traceTitle">Three thermocouples</h2></div><button id="closeTrace">Close</button></div>
+<div class="layout">
+<div>
+<div class="pick" id="pick"></div>
+<div class="screen"><img id="example" alt="Temperature reading diagram"><div id="spots"></div></div>
+<p class="mini" id="caption"></p>
+<div class="switch"><button id="runExample">Run screen · p. 66</button><button id="detailExample">Heat/Cool Valves · p. 82</button></div>
+<p class="mini"><strong>On the press</strong> &nbsp; Run Screen → Heat/Cool Valves → Temperature Trend shows the last 20 minutes. Calibrate saves a new baseline. Leave it alone when viewing readings.</p>
+</div>
+<div>
+<div id="bound"><div class="caps" id="which"></div><h3 id="what"></h3><p id="meaning"></p></div>
+<div class="hint"><b>Where does the wire end?</b>Viryl identifies the measurement. The exact probe fitting, cable path, panel and terminal numbers are missing from this manual. The model highlights the related plumbing only.</div>
+<button id="jumpPipe" class="wide on">View process piping in 3D</button>
+<button id="jumpElbow" class="wide">Highlight fluid fittings in 3D</button>
+<div class="line" style="margin-top:12px"><b>Field notes</b><select id="pressPick" aria-label="Press for notes"><option>Press 1</option><option>Press 2</option></select></div>
+<div id="observed" class="mini"></div><button id="writeNote" class="wide">Record connections</button>
+</div></div>
+<div class="meta"><details><summary>What to request from Viryl</summary>
+<p class="request" id="askViryl"></p>
+<button id="copyText">Copy request</button><span id="copyStatus" role="status"></span>
+</details>
+<p class="mini"><strong>Before physical access</strong> &nbsp; Authorized staff must follow the press-specific lockout procedure, control stored energy and pressure, verify isolation and allow hot parts to cool. Leave unidentified wires connected.</p>
+<p class="mini">NORP diagrams based on Viryl WarmTone MAN-00016, Rev. 3.00 · pp. 14–15, 30, 66–67, 82–84, 108 and 200</p></div>
+</dialog>
 <dialog id="guide"><div class="line"><h2>Using the model</h2><button class="push" onclick="this.closest('dialog').close()">Close</button></div>
 <p>Click a label or assembly to focus. Drag freely through a full turn in either direction. Scroll, pinch or use + and − to zoom. Pan with Shift-drag, right-drag or two fingers. Reset returns to the selected view. Arrow keys rotate when the canvas has focus.</p>
 <h4>Identifying a set of three</h4><p>Start with the Viryl order line, part marking and press serial number. Match the reading to its group on the HMI. A quantity of three alone cannot identify the leads. Other sensors include feedthroat, die, premould, melt, hydraulic oil, press panel and knife.</p>
@@ -318,7 +370,7 @@ function updatePanel(){
  let html='<div class="caps">'+(sensor?'Thermocouples / '+(b?'Barrel':'Heat & cool'):view==='all'?'New Orleans Record Press':'Assembly reference')+'</div>';
  if(m){
  html='<div class="caps">NORP / Press top</div><h1>Process manifold</h1><p>View from the barrel end, looking toward the trimmer. Find the rigid pipes by the brick wall, left of the tall cylinder. The cream valve bank to the right operates air lines.</p>';
- html+=wide('Zoom to process piping','man','detail')+wide('Reset to overhead view','man')+'<h4>Heat/Cool Valves Details</h4><p class="mini">Select a reading to see the associated fluid elbows from the trimmer side. Elbows are not sensor mounts.</p>';
+ html+=wide('Zoom to process piping','man','detail')+wide('Reset to overhead view','man')+'<h4>Heat/Cool Valves Details</h4><p class="mini">Select a reading to see the associated fluid elbows from the trimmer side. Colors show fluid connections only.</p>';
  for(let n=0;n<3;n++)html+=row(short[n],names[n],['Two mould inlets','Upper return','Lower return'][n],'port',keys[n],colors[n]);
  html+=note('Probe locations still unknown','No lead is positively identified. A fitting on the side of a pipe is not enough to identify a sensor. Confirm the Viryl part number, wire tags and drawing before disconnecting anything.')+refs('30, 82–84, 108, 200');
  }else  if(view==='all'){
@@ -332,13 +384,14 @@ function updatePanel(){
  for(let n=b?3:0;n<(b?6:3);n++)html+=row(short[n],names[n],b?'Fault '+(1217+n)+' · '+['Hopper end','Middle section','Die end'][n-3]:['Feeds both moulds','Upper mould return','Lower mould return'][n],view,keys[n],colors[n%3]);
  if(i>=0)html+='<p style="margin:12px 0">'+descriptions[i]+'</p>'+wide(b?'Show all three zones':port?'Show all four elbows':'Show all three paths',view);
  else if(!b&&!port)html+='<p class="mini">On the HMI, each pair shows steam or condensate above and cooling water below. The colors here identify fluid paths only.</p>';
- if(!b)html+=wide('Back to press top','man');
+ if(!b)html+='<button id="showRead" class="wide on">Match to temperature reading</button>'+wide('Back to press top','man');
  html+=note(b?'Zone location only':port?'Hose fittings only':'Schematic fluid paths',b?'The colored sleeves identify sections. Probe holes, lead routing and terminals require machine-specific verification.':port?'These are fluid connections. Page 108 identifies flow direction. The temperature sensors are on the manifold.':'Line colors show which mould each reading serves. Exact tap locations, hose routes and electrical terminations are unverified.');
  html+='<button class="wide" id="record">Record physical connections</button>'+refs(b?'24, 71, 158–159':'30, 82–84, 108');
  }else{let d=details[view];html+='<h1>'+d[0]+'</h1><p>'+d[1]+'</p>'+wide(d[4],d[3])+wide('Whole machine','all')+refs(d[2])}
  panel.innerHTML=html;panel.parentNode.scrollTop=0;
+ if($('showRead'))$('showRead').onclick=openTrace;
  if($('record'))$('record').onclick=()=>openNotes(i<0?b?3:0:i);
- $('viewname').textContent=modes[view][0]+' / 3D';$('badge').textContent=port?'Fluid fittings · Reset for IN / OUT':m?'Approximate piping · No probe pins':b?'Zone areas · Probe holes unverified':'Approximate layout · No wiring shown';
+ $('viewname').textContent=modes[view][0]+' / 3D';$('badge').textContent=port?'Fluid fittings · Reset for IN / OUT':m?'Piping only · Probe positions unknown':b?'Zone areas · Probe holes unverified':'Approximate layout · No wiring shown';
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===view));$('more').value=details[view]?view:'';
  $('layer').textContent=view==='all'?'Guard frame':'Isolate';$('isolate').checked=view==='all'?guards:alone;
  $('colorOpt').hidden=!sensor||m;$('color').checked=readout;$('angle').value='';
@@ -433,7 +486,7 @@ function form(){
 }
 function openNotes(i){channel.value=String(i);form();$('notes').showModal()}
 machine.onchange=channel.onchange=form;
-$('log').onclick=()=>openNotes(keys.includes(sel)?keys.indexOf(sel):view==='barrel'?3:0);
+$('log').onclick=()=>openNotes(keys.includes(sel)?keys.indexOf(sel):view==='barrel'?3:choice);
 $('info').onclick=()=>$('guide').showModal();
 function save(blob,name){let a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 $('download').onclick=()=>save(new Blob(['NORP / WarmTone field notes — verify against serial-specific drawings\n'+new Date().toLocaleString()+'\n\n'+Object.keys(data).sort().map(k=>k+' — '+data[k]).join('\n')],{type:'text/plain'}),'WarmTone-notes.txt');
@@ -443,5 +496,54 @@ $('mobileSave').onclick=$('export').onclick=()=>{
 };
 new ResizeObserver(()=>request()).observe($('stage'));go('man');
 
+
+const tr=$('trace'),labelsTC=['Input','Top','Bottom'],pictures=['data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNDgwIiB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ4MCI+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjgwMCIgaGVpZ2h0PSI0ODAiIGZpbGw9IiNlZGYzZjUiIHJ4PSIwIi8+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjgwMCIgaGVpZ2h0PSI3NCIgZmlsbD0iIzE1MjQyZSIgcng9IjAiLz48dGV4dCB4PSIyOCIgeT0iNDciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1zaXplPSIyOCIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZpbGw9IndoaXRlIj5SVU4gU0NSRUVOPC90ZXh0Pjx0ZXh0IHg9Ijc3MCIgeT0iNDYiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtd2VpZ2h0PSI2MDAiIGZvbnQtc2l6ZT0iMjEiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmaWxsPSIjODllNWNkIj5FWEFNUExFPC90ZXh0Pjx0ZXh0IHg9IjQwIiB5PSIxMzQiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9IjY1MCIgZm9udC1zaXplPSIzMCIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZpbGw9IiMxNjMyM2EiPkhlYXQgLyBDb29sIFZhbHZlczwvdGV4dD48dGV4dCB4PSI0MCIgeT0iMjY3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSI2MDAiIGZvbnQtc2l6ZT0iMjQiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmaWxsPSIjOTc0MDIzIj5TdGVhbTwvdGV4dD48dGV4dCB4PSI0MCIgeT0iMzQ3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSI2MDAiIGZvbnQtc2l6ZT0iMjQiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmaWxsPSIjMTU2Mjg0Ij5XYXRlcjwvdGV4dD48dGV4dCB4PSIyODciIHk9IjIwMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjY1MCIgZm9udC1zaXplPSIyNiIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZpbGw9IiMxNjMyM2EiPklucHV0PC90ZXh0PjxyZWN0IHg9IjIwMiIgeT0iMjIyIiB3aWR0aD0iMTcwIiBoZWlnaHQ9IjczIiBmaWxsPSIjZmZlMWNkIiByeD0iOSIvPjxyZWN0IHg9IjIwMiIgeT0iMzAyIiB3aWR0aD0iMTcwIiBoZWlnaHQ9IjczIiBmaWxsPSIjY2JlOWY4IiByeD0iOSIvPjx0ZXh0IHg9IjI4NyIgeT0iMjY5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNjUwIiBmb250LXNpemU9IjMwIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZmlsbD0iIzE2MzIzYSI+MzIzwrBGPC90ZXh0Pjx0ZXh0IHg9IjI4NyIgeT0iMzQ5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNjUwIiBmb250LXNpemU9IjMwIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZmlsbD0iIzE2MzIzYSI+ODXCsEY8L3RleHQ+PHRleHQgeD0iNDc4IiB5PSIyMDEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI2NTAiIGZvbnQtc2l6ZT0iMjYiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmaWxsPSIjMTYzMjNhIj5Ub3A8L3RleHQ+PHJlY3QgeD0iMzkzIiB5PSIyMjIiIHdpZHRoPSIxNzAiIGhlaWdodD0iNzMiIGZpbGw9IiNmZmUxY2QiIHJ4PSI5Ii8+PHJlY3QgeD0iMzkzIiB5PSIzMDIiIHdpZHRoPSIxNzAiIGhlaWdodD0iNzMiIGZpbGw9IiNjYmU5ZjgiIHJ4PSI5Ii8+PHRleHQgeD0iNDc4IiB5PSIyNjkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI2NTAiIGZvbnQtc2l6ZT0iMzAiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmaWxsPSIjMTYzMjNhIj4yNDbCsEY8L3RleHQ+PHRleHQgeD0iNDc4IiB5PSIzNDkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI2NTAiIGZvbnQtc2l6ZT0iMzAiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmaWxsPSIjMTYzMjNhIj4xMTHCsEY8L3RleHQ+PHRleHQgeD0iNjY5IiB5PSIyMDEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI2NTAiIGZvbnQtc2l6ZT0iMjYiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmaWxsPSIjMTYzMjNhIj5Cb3R0b208L3RleHQ+PHJlY3QgeD0iNTg0IiB5PSIyMjIiIHdpZHRoPSIxNzAiIGhlaWdodD0iNzMiIGZpbGw9IiNmZmUxY2QiIHJ4PSI5Ii8+PHJlY3QgeD0iNTg0IiB5PSIzMDIiIHdpZHRoPSIxNzAiIGhlaWdodD0iNzMiIGZpbGw9IiNjYmU5ZjgiIHJ4PSI5Ii8+PHRleHQgeD0iNjY5IiB5PSIyNjkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI2NTAiIGZvbnQtc2l6ZT0iMzAiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmaWxsPSIjMTYzMjNhIj4yMjnCsEY8L3RleHQ+PHRleHQgeD0iNjY5IiB5PSIzNDkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI2NTAiIGZvbnQtc2l6ZT0iMzAiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmaWxsPSIjMTYzMjNhIj4xMjDCsEY8L3RleHQ+PHRleHQgeD0iNDAwIiB5PSI0MzgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI2NTAiIGZvbnQtc2l6ZT0iMjMiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmaWxsPSIjMTYzMjNhIj5TZWxlY3QgYSBjb2x1bW4gdG8gbWF0Y2ggYSBzZW5zb3IuPC90ZXh0Pjwvc3ZnPg==','data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNDgwIiB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ4MCI+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjgwMCIgaGVpZ2h0PSI0ODAiIGZpbGw9IiNlZGYzZjUiIHJ4PSIwIi8+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjgwMCIgaGVpZ2h0PSI3NCIgZmlsbD0iIzE1MjQyZSIgcng9IjAiLz48dGV4dCB4PSIyOCIgeT0iNDciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1zaXplPSIyOCIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZpbGw9IndoaXRlIj5IRUFUIC8gQ09PTCBWQUxWRVM8L3RleHQ+PHRleHQgeD0iNzcwIiB5PSI0NiIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC13ZWlnaHQ9IjYwMCIgZm9udC1zaXplPSIyMSIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZpbGw9IiM4OWU1Y2QiPkVYQU1QTEU8L3RleHQ+PHBhdGggZD0iTSA0MiAyODUgSCAzMDAgViAxNzIgSCA3NTUgTSAzMDAgMjg1IFYgMzkzIEggNzU1IiBmaWxsPSJub25lIiBzdHJva2U9IiM3MDg5OTYiIHN0cm9rZS13aWR0aD0iMTIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48dGV4dCB4PSIxMzkiIHk9IjE5MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjY1MCIgZm9udC1zaXplPSIyNyIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZpbGw9IiMxNjMyM2EiPklucHV0PC90ZXh0Pjx0ZXh0IHg9IjQ1MCIgeT0iMTU2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNjUwIiBmb250LXNpemU9IjI4IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZmlsbD0iIzE2MzIzYSI+VG9wIG1vdWxkPC90ZXh0Pjx0ZXh0IHg9IjQ1MCIgeT0iMzc3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNjUwIiBmb250LXNpemU9IjI4IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZmlsbD0iIzE2MzIzYSI+Qm90dG9tIG1vdWxkPC90ZXh0PjxyZWN0IHg9IjUyIiB5PSIyMDkiIHdpZHRoPSIxNzIiIGhlaWdodD0iNzIiIGZpbGw9IiNmZmUxY2QiIHJ4PSI5Ii8+PHJlY3QgeD0iNTIiIHk9IjI4OSIgd2lkdGg9IjE3MiIgaGVpZ2h0PSI3MiIgZmlsbD0iI2NiZTlmOCIgcng9IjkiLz48dGV4dCB4PSIxMzgiIHk9IjI1NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjY1MCIgZm9udC1zaXplPSIzMiIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZpbGw9IiMxNjMyM2EiPjMyNcKwRjwvdGV4dD48dGV4dCB4PSIxMzgiIHk9IjMzNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjY1MCIgZm9udC1zaXplPSIzMiIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZpbGw9IiMxNjMyM2EiPjg1wrBGPC90ZXh0PjxyZWN0IHg9IjU3NSIgeT0iOTYiIHdpZHRoPSIxNzIiIGhlaWdodD0iNzIiIGZpbGw9IiNmZmUxY2QiIHJ4PSI5Ii8+PHJlY3QgeD0iNTc1IiB5PSIxNzYiIHdpZHRoPSIxNzIiIGhlaWdodD0iNzIiIGZpbGw9IiNjYmU5ZjgiIHJ4PSI5Ii8+PHRleHQgeD0iNjYxIiB5PSIxNDMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI2NTAiIGZvbnQtc2l6ZT0iMzIiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmaWxsPSIjMTYzMjNhIj4yNjXCsEY8L3RleHQ+PHRleHQgeD0iNjYxIiB5PSIyMjMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI2NTAiIGZvbnQtc2l6ZT0iMzIiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmaWxsPSIjMTYzMjNhIj4xMTXCsEY8L3RleHQ+PHJlY3QgeD0iNTc1IiB5PSIzMTciIHdpZHRoPSIxNzIiIGhlaWdodD0iNzIiIGZpbGw9IiNmZmUxY2QiIHJ4PSI5Ii8+PHJlY3QgeD0iNTc1IiB5PSIzOTciIHdpZHRoPSIxNzIiIGhlaWdodD0iNzIiIGZpbGw9IiNjYmU5ZjgiIHJ4PSI5Ii8+PHRleHQgeD0iNjYxIiB5PSIzNjQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI2NTAiIGZvbnQtc2l6ZT0iMzIiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmaWxsPSIjMTYzMjNhIj4yNDjCsEY8L3RleHQ+PHRleHQgeD0iNjYxIiB5PSI0NDQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI2NTAiIGZvbnQtc2l6ZT0iMzIiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmaWxsPSIjMTYzMjNhIj4xMzjCsEY8L3RleHQ+PHRleHQgeD0iNDQ2IiB5PSIyNTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI2NTAiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmaWxsPSIjOTc0MDIzIj5TdGVhbSAvIGNvbmRlbnNhdGU8L3RleHQ+PHRleHQgeD0iNDQ2IiB5PSIyOTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI2NTAiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmaWxsPSIjMTU2Mjg0Ij5Db29saW5nIHdhdGVyPC90ZXh0Pjwvc3ZnPg=='];
+let choice=0,detailShown=true;
+const places=[[[202,222,170,153],[393,222,170,153],[584,222,170,153]],[[52,209,172,152],[575,96,172,152],[575,317,172,152]]];
+function observed(){
+ const pref=machine.value+' / '+names[choice]+' / ';
+ $('observed').replaceChildren();
+ for(const [title,key] of [['Probe','Sensor end / tag'],['Cable','Connector / cable ID'],['Panel / input','Panel / module / input']]){
+  const line=document.createElement('div'),b=document.createElement('strong');
+  b.textContent=title+' · ';line.append(b, (data[pref+key]||'').trim()||'Unverified');$('observed').append(line);
+ }
+ $('askViryl').textContent='Hi Viryl, we received three replacement leads for our WarmTone, serial '+(data[machine.value+' serial']||'[press serial]')+'. Can you confirm which sensors these parts fit? For the process manifold, please send a marked photo or assembly drawing identifying the common inlet, top mould outlet and bottom mould outlet probes. For each one, please include the cable tag, connector or junction, panel, input module, channel, terminal numbers and polarity for this serial. We have MAN-00016 Rev. 3.00. Thank you, New Orleans Record Press.';
+ $('copyStatus').textContent='';
+}
+function pickTC(i){
+ choice=i;
+ const mode=+detailShown;
+ tr.style.setProperty('--ink',colors[i]);
+ $('which').textContent='Run screen / '+labelsTC[i];
+ $('what').textContent=names[i];
+ $('meaning').textContent=[ 'One sensor measures the supply before it splits between the moulds. The upper value is steam and the lower value is cooling water.', 'This sensor measures the return from the upper mould. The upper value is condensate and the lower value is cooling water.', 'This sensor measures the return from the lower mould. The upper value is condensate and the lower value is cooling water.'][i];
+ $('example').src=pictures[mode];$('example').alt=detailShown?'Heat/Cool Valves Details, sample values from page 82':'Run screen, sample values from page 66';
+ $('caption').textContent='Simplified example · '+(detailShown?['Left pair, before the split.','Upper-right pair, beside Top Mould.','Lower-right pair, beside Bottom Mould.'][i]:labelsTC[i]+' column under Heat/Cool Valves.')+' Select another pair to compare.';
+ $('runExample').setAttribute('aria-pressed',!detailShown);$('detailExample').setAttribute('aria-pressed',detailShown);
+ for(let k=0;k<3;k++){
+  let [x,y,w,h]=places[mode][k];
+  for(let parent of [$('pick'),$('spots')]){
+   let button=parent.children[k];button.setAttribute('aria-pressed',k===i);button.classList.toggle('active',k===i);
+   if(parent.id==='spots')button.style.cssText='left:'+x/8+'%;top:'+y/4.8+'%;width:'+w/8+'%;height:'+h/4.8+'%';
+  }
+ }
+ $('writeNote').textContent='Record '+labelsTC[i]+' connections';
+ observed();
+}
+for(let k=0;k<3;k++)for(let id of ['pick','spots']){
+ let b=document.createElement('button');b.onclick=()=>pickTC(k);b.setAttribute('aria-label',labelsTC[k]+' · '+names[k]);if(id==='pick')b.textContent=labelsTC[k];$(id).append(b);
+}
+function openTrace(){let i=keys.indexOf(sel);$('pressPick').value=machine.value;pickTC(i>=0&&i<3?i:choice);tr.showModal();tr.scrollTop=0}
+$('pressPick').onchange=()=>{machine.value=$('pressPick').value;observed()};
+$('closeTrace').onclick=()=>tr.close();
+$('traceBtn').onclick=openTrace;
+$('jumpPipe').onclick=()=>{tr.close();go('man','detail');window.scrollTo(0,0)};
+$('jumpElbow').onclick=()=>{tr.close();go('port',keys[choice]);window.scrollTo(0,0)};
+$('writeNote').onclick=()=>openNotes(choice);
+$('notes').addEventListener('close',()=>{if(tr.open){$('pressPick').value=machine.value;pickTC(+channel.value<3?+channel.value:choice)}});
+$('copyText').onclick=async()=>{try{await navigator.clipboard.writeText($('askViryl').textContent);$('copyStatus').textContent=' Copied'}catch{let r=document.createRange();r.selectNodeContents($('askViryl'));window.getSelection().removeAllRanges();window.getSelection().addRange(r);$('copyStatus').textContent=' Use Copy on the selected text'}};
+$('runExample').onclick=()=>{detailShown=false;pickTC(choice)};
+$('detailExample').onclick=()=>{detailShown=true;pickTC(choice)};
+openTrace();
 </script></body></html>
 `;
