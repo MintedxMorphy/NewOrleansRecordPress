@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Antique Extruder | NORP Staff</title><style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#0d0f12;color:#e4e2d8;min-height:100vh;padding:0;font-size:17px}
+.nav{background:#0a0c0f;border-bottom:1px solid #2a2c33;padding:16px 28px;display:flex;gap:14px;align-items:center;justify-content:center;position:sticky;top:0;z-index:100;flex-wrap:wrap;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.nav a{color:#d2d0c3;text-decoration:none;font-size:24px;font-weight:800;padding:13px 18px;border-radius:10px;border:1px solid #2a2c33;background:#14161b;transition:all .2s;white-space:nowrap;line-height:1}
+.nav a:hover{color:#f5f3e8;background:#1c2028;border-color:#4a4c53;transform:translateY(-1px)}
+.nav a.active{color:#5DCAA5;background:#0a1a15;border:1px solid #1f7d5b;box-shadow:0 0 0 1px rgba(93,202,165,.18),0 8px 18px rgba(0,0,0,.18)}
+
+.nav{position:static;gap:8px;padding:12px}.nav a{font-size:16px;padding:12px}.nav img{max-height:52px}
+main{max-width:1160px;margin:auto;padding:32px 20px 65px}header,.tabs{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}small,b,.link,a{color:#5dcaa5}small{font:13px 'Space Mono',monospace;letter-spacing:1px}h1{font-size:clamp(36px,5vw,60px);letter-spacing:-2px}h2{font-size:24px;margin:16px 0 8px}p{line-height:1.5;color:#c1c5cc;margin:6px 0 14px}.pdf,button{border:1px solid #373f46;border-radius:8px;padding:11px 16px;background:#191c22;color:inherit;font:600 16px inherit;cursor:pointer;text-decoration:none;font-family:inherit;font-size:16px}.pdf,button[aria-pressed=true]{background:#5dcaa5;color:#091914;font-weight:700}.tabs{justify-content:flex-start;margin:20px 0 14px;gap:6px}.warn{background:#2c2118;padding:12px 16px;border-left:3px solid #efb765;color:#ffdbac;font-size:15px}.grid{display:grid;grid-template-columns:1.08fr 1fr;gap:25px}.pic{position:relative;overflow:hidden;border-radius:12px;background:#14161b}.pic img{display:block;width:100%}.pin{position:absolute;transform:translate(-50%,-50%);background:#ffcf53;color:#181400;font-weight:800;border:2px solid #211900;box-shadow:0 1px 5px #0008;width:34px;height:34px;border-radius:50%;padding:0}.pin[aria-pressed=true]{outline:3px solid white}.row{display:block;width:100%;text-align:left;margin:6px 0}.row span{display:inline-block;width:28px;font-family:monospace}article{padding:16px;background:#151a20;border:1px solid #2b323a;border-radius:10px;margin:10px 0 14px}article p{margin-bottom:0}footer{border-top:1px solid #32363b;margin-top:30px;padding-top:12px}footer a{display:inline-block;margin:5px 16px 5px 0}summary{cursor:pointer;color:#5dcaa5}details{margin-top:14px}a:focus-visible,button:focus-visible{outline:3px solid white}button:hover{border-color:#5dcaa5}
+@media(max-width:760px){.grid{grid-template-columns:1fr;gap:4px}.nav{flex-wrap:nowrap;justify-content:flex-start;overflow:auto}.nav a{font-size:14px;padding:9px}.nav img{max-height:34px}main{padding:20px 14px}.tabs button{font-size:14px;padding:10px}.pin{width:30px;height:30px}.pic{max-width:440px;margin:auto}header{gap:3px}.pdf{margin:6px 0}}
+
+.pic{margin:auto}.portrait{max-width:min(100%,340px)}.flip{transform:rotate(180deg)}
+figure{text-align:center}.row{padding:10px 14px}button{font-weight:600}.tabs button{flex-grow:1}
+#sheet{display:none}.checks li{line-height:1.45;margin:12px 0 12px 20px}.refs{display:flex;flex-wrap:wrap;gap:8px 18px}
+@media(max-width:760px){.portrait{max-width:235px}.grid{gap:0}figure p{margin-bottom:0}.tabs{display:grid;grid-template-columns:1fr 1fr}.tabs button{min-height:44px}}
+@media print{body,main,p,b,small,.warn{color:black;background:white}main{padding:0;font-size:11pt}.nav,.grid,.tabs,header button,footer{display:none}#sheet{display:block}h1{font-size:28px}h2{font-size:16px;break-after:avoid}p,li{break-inside:avoid}.checks{break-before:page}}
+</style></head><body><div class="nav">
+<img src="/staff/norp-logo.png" alt="NORP" style="height:70px;margin-right:8px">
+<a href="/staff">Operations Guide</a>
+<a href="/staff/dashboard">Production Board</a>
+<a href="/staff/inventory">Inventory</a>
+<a href="/staff/qc">Shift Logs</a>
+<a href="/staff/warmtone-help">WarmTone Help</a>
+<a href="/staff/finebilt">Finebilt</a>
+<a href="/staff/antique-extruder" class="active">Antique Extruder</a>
+<a href="/staff/efficiency">Efficiency Board</a>
+</div>
+
+<main><header><div><small>NORP &nbsp; / &nbsp; PVC PREPARATION &nbsp; / &nbsp; 17 DEC 2026</small><h1>Antique Extruder</h1></div><button class="pdf" id="print">Print field notes</button></header>
+<p>Standalone, belt-driven extruder · Manufacturer, model and year unknown</p>
+<p class="warn"><strong>Before startup</strong> &nbsp; Keep the machine isolated pending qualified inspection. The photos show accessible belts and loose leads. The supply rating and protective controls remain unverified.</p>
+<div class="tabs" aria-label="Photo views"><button>Machine</button><button>Power panel</button><button>Controller backs</button><button>Enclosure label</button></div>
+<div class="grid"><figure><div class="pic" id="pic"></div><p><a id="full" target="_blank" rel="noopener">Open original photo ↗</a></p></figure>
+<div><h2 id="heading"></h2><article aria-live="polite" id="note"></article><div id="rows"></div></div></div>
+<section id="sheet"></section>
+<section class="checks"><small>RESTORATION RECORD &nbsp; / &nbsp; OPEN ITEMS</small>
+<h2>What would identify this machine?</h2>
+<p>The separate temperature cabinet may be a later addition. Its label identifies the box alone. Look for an original maker’s plate or casting marks on the frame, drive housing and barrel support. A motor plate identifies the motor and can help establish drive requirements.</p>
+<h2>Inspection list for qualified personnel</h2>
+<ul>
+<li><b>Isolation and drive.</b> Follow the plant lockout procedure, control stored energy and verify isolation before servicing. Document the motor plate, reducer markings and ratio. Inspect belt condition, guard coverage, feed opening protection, anchoring and stop controls.</li>
+<li><b>Power and protection.</b> Confirm the supply, phase, grounding, transformer connections, fuse classes, conductor condition and motor overload protection. Account for loose leads, taped joints and open panel holes. A warning sticker cannot establish a supply rating.</li>
+<li><b>Temperature controls.</b> Record the three controller model numbers, sensor types, heater ratings and locations. Trace each sensor to its controller and each output through the relays to its load. Check the independent high-temperature shutdown and response to sensor failure.</li>
+<li><b>Barrel and discharge.</b> Document the die, discharge guards, residual compound and pressure protection. Confirm a clear material path, ventilation, supplier guidance for the actual PVC formulation and a written commissioning procedure before a powered trial.</li>
+</ul>
+<p>This photo record does not establish wiring, operating temperatures, rotation direction or readiness to run.</p></section>
+<footer><small>REFERENCE LIBRARY</small><h2>Parts and safety references</h2>
+<div class="refs">
+<a href="https://www.hubbell.com/wiegmann/en/products/n12-jic-continuous-hinge-12x12x6-carbon-steel-gray/p/19519410">Wiegmann B121206CH ↗</a>
+<a href="https://documents.hammondpowersolutions.com/documents/Literature/Catalog_and_HPS_Info/HPS-Standard-Product-Catalog-%28HTP-16%29.pdf#page=37">Hammond PH series catalog ↗</a>
+<a href="https://www.finglai.com/products/relays/solid-state-relays/ASH-DA/ASH-25DA.html">ASH-25DA comparison listing ↗</a>
+<a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147">OSHA lockout/tagout ↗</a>
+<a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.219">OSHA drive guarding ↗</a>
+<a href="https://www.hse.gov.uk/pubns/ppis13.pdf">HSE plastics fume guidance ↗</a></div>
+<p>Use the component references for identification. Confirm exact part markings before ordering replacements.</p></footer></main>
+<script>
+const views=[
+['/staff/extruder-machine.webp','Material path and drive',[
+[56,29,'Feed hopper','The window shows the material level. The hopper appears to feed the horizontal barrel below. The dark mark near the upper edge merits a closer look.'],
+[9,47,'Discharge end','The left-hand projection appears to be the outlet. A close side view would help identify the die and any PVC portioning hardware.'],
+[23,52,'Purge and timer controls','Two switches carry PURGE and TIMER labels. Their present functions are unknown. Open holes and loose leads below the cover warrant inspection.'],
+[52,47,'Three temperature controllers','Handwriting appears to identify Barrel Zone 1 in the middle and Barrel Zone 2 on the right. The left label is too faint to assign to the die.'],
+[79,52,'Belt drive','Belts link the lower pulley to the upper drive. The side mesh leaves the front visibly open in this photo. Confirm complete guarding before operation.'],
+[62,62,'Motor and drive housing','The motor sits below the barrel. Photograph its plate and the upper housing markings to establish horsepower, speed, phase and reduction ratio.']]],
+['/staff/extruder-power.webp','Control power and switching',[
+[33,33,'Hammond control transformer','The label reads 250 VA, 50/60 Hz and 80 °C rise. The catalog number appears to begin PH250. The suffix and connected voltages need confirmation. The rise is a transformer rating, not a PVC setpoint.'],
+[45,30,'Transformer fuse','A cartridge fuse sits on the transformer assembly. Its exact type and protected circuit need verification.'],
+[69,40,'Voltage warning','The orange label appears to read 480 VOLTS. Wires obscure part of the text. Treat this as a hazard warning only. The machine input and phase are unknown.'],
+[71,47,'Four fuse positions','Four cartridge fuses are visible here in addition to the transformer fuse. One has a different color band. Verify every marking against its circuit before selecting replacements.'],
+[50,62,'Five solid-state relays','The row appears marked AOLE ASH-25DA. A same-code listing describes a 25 A DC-controlled AC relay. Verify the installed parts, ratings and heat sinking. Five relays do not establish five zones.']]],
+['/staff/extruder-door.webp','Controller connections',[
+[34,44,'Rear left','With the door open, the left and right positions may appear reversed relative to the front. Use controller labels and traced conductors to associate each position with a zone.'],
+[53,44,'Rear center','The three controller backs have similar terminal arrangements. The sensor type and output mode cannot be established from wire colors.'],
+[73,44,'Rear right','The upper wiring appears linked across the units. A clear side label from each unit is needed to find its terminal diagram.'],
+[19,20,'Door bonding lead','A green conductor crosses the hinge near a taped section. Have a qualified electrician verify bonding continuity and the condition of the joint.']]],
+['/staff/extruder-plate.webp','Cabinet identification',[
+[51,39,'Wiegmann B121206CH','Hubbell lists this as a gray 12 × 12 × 6 inch Type 12 steel enclosure with a continuous hinge. It identifies the housing only.'],
+[49,62,'Enclosure classification','The rating applies to the enclosure as specified by its manufacturer. The installed condition of the cutouts, seals and cable entries needs inspection.']]]
+];
+const el=id=>document.getElementById(id),tabs=[...document.querySelectorAll('.tabs button')];
+function show(n){let [src,title,items]=views[n];tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===n));el('heading').textContent=title;let img=new Image();img.src=src;img.className=n===3?'flip':'';el('pic').classList.toggle('portrait',n<2);img.alt=title;el('pic').replaceChildren(img);el('full').href=src.startsWith('data:')?URL.createObjectURL(new Blob([Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0))],{type:'image/webp'})):src;el('rows').replaceChildren();
+function pick(k){el('note').innerHTML='<b>'+items[k][2]+'</b><p>'+items[k][3]+'</p>';document.querySelectorAll('.pin,.row').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.idx===k))}
+items.forEach(([x,y,name],i)=>{for(let pin of [true,false]){let b=document.createElement('button');b.className=pin?'pin':'row';b.dataset.idx=i;b.setAttribute('aria-label',name);b.innerHTML=pin?i+1:'<span>'+(i+1)+'</span>'+name;b.style.left=x+'%';b.style.top=y+'%';b.onclick=()=>{pick(i);if(innerWidth<=760)el("note").scrollIntoView({block:"nearest"})};el(pin?'pic':'rows').append(b)}});pick(0)}
+tabs.forEach((b,i)=>b.onclick=()=>show(i));show(0);
+
+views.forEach(([,title,items])=>{const h=document.createElement('h2');h.textContent=title;el('sheet').append(h);items.forEach(([, ,name,desc])=>{const p=document.createElement('p');p.innerHTML='<b>'+name+'</b> &mdash; '+desc;el('sheet').append(p)})})
+el('print').onclick=()=>window.print()
+</script></body></html>
