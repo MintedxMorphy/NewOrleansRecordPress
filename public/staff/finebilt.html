@@ -10,6 +10,15 @@ body{font-family:'DM Sans',sans-serif;background:#0d0f12;color:#e4e2d8;min-heigh
 .nav{position:static;gap:8px;padding:12px}.nav a{font-size:16px;padding:12px}.nav img{max-height:52px}
 main{max-width:1160px;margin:auto;padding:32px 20px 65px}header,.tabs{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}small,b,.link,a{color:#5dcaa5}small{font:13px 'Space Mono',monospace;letter-spacing:1px}h1{font-size:clamp(36px,5vw,60px);letter-spacing:-2px}h2{font-size:24px;margin:16px 0 8px}p{line-height:1.5;color:#c1c5cc;margin:6px 0 14px}.pdf,button{border:1px solid #373f46;border-radius:8px;padding:11px 16px;background:#191c22;color:inherit;font:600 16px inherit;cursor:pointer;text-decoration:none;font-family:inherit;font-size:16px}.pdf,button[aria-pressed=true]{background:#5dcaa5;color:#091914;font-weight:700}.tabs{justify-content:flex-start;margin:20px 0 14px;gap:6px}.warn{background:#2c2118;padding:12px 16px;border-left:3px solid #efb765;color:#ffdbac;font-size:15px}.grid{display:grid;grid-template-columns:1.08fr 1fr;gap:25px}.pic{position:relative;overflow:hidden;border-radius:12px;background:#14161b}.pic img{display:block;width:100%}.pin{position:absolute;transform:translate(-50%,-50%);background:#ffcf53;color:#181400;font-weight:800;border:2px solid #211900;box-shadow:0 1px 5px #0008;width:34px;height:34px;border-radius:50%;padding:0}.pin[aria-pressed=true]{outline:3px solid white}.row{display:block;width:100%;text-align:left;margin:6px 0}.row span{display:inline-block;width:28px;font-family:monospace}article{padding:16px;background:#151a20;border:1px solid #2b323a;border-radius:10px;margin:10px 0 14px}article p{margin-bottom:0}footer{border-top:1px solid #32363b;margin-top:30px;padding-top:12px}footer a{display:inline-block;margin:5px 16px 5px 0}summary{cursor:pointer;color:#5dcaa5}details{margin-top:14px}a:focus-visible,button:focus-visible{outline:3px solid white}button:hover{border-color:#5dcaa5}
 @media(max-width:760px){.grid{grid-template-columns:1fr;gap:4px}.nav{flex-wrap:nowrap;justify-content:flex-start;overflow:auto}.nav a{font-size:14px;padding:9px}.nav img{max-height:34px}main{padding:20px 14px}.tabs button{font-size:14px;padding:10px}.pin{width:30px;height:30px}.pic{max-width:440px;margin:auto}header{gap:3px}.pdf{margin:6px 0}}
+#kasa,#archive{border-top:1px solid #353c43;margin:24px 0;padding:18px 0 0}
+.source{display:inline-block;padding:11px 15px;border:1px solid #417862;border-radius:8px;text-decoration:none;margin:0 6px 8px 0}
+.source:first-of-type{background:#5dcaa5;color:#091914;font-weight:bold}
+.muted,#hits{font-size:15px;color:#bcc3ca}#filter{width:100%;margin:14px 0 8px;border-radius:8px;padding:12px;background:#151a20;color:white;border:1px solid #525d62;font-size:16px}
+#sheets{margin:8px 0 14px;max-height:325px;overflow:auto;border-bottom:1px solid #36424b}
+.sheet{display:grid;grid-template-columns:110px auto;gap:12px;padding:12px 5px;line-height:1.4;border-top:1px solid #36424b}
+.sheet span{display:block;font-size:15px;color:#bfc5cd}.sheet b{font-size:15px}
+@media(max-width:600px){.sheet{grid-template-columns:78px auto;gap:6px}.sheet b{font-size:13px}.source{font-size:15px}}
+@media print{#sheets{max-height:none;overflow:visible}.sheet{break-inside:avoid}}
 </style></head><body><div class="nav">
 <img src="/staff/norp-logo.png" alt="NORP" style="height:70px;margin-right:8px">
 <a href="/staff">Operations Guide</a>
@@ -22,29 +31,43 @@ main{max-width:1160px;margin:auto;padding:32px 20px 65px}header,.tabs{display:fl
 <a href="/staff/efficiency">Efficiency Board</a>
 </div>
 
-<main><header><div><small>MANUAL PRESS &nbsp; / &nbsp; ELECTRICAL</small><h1>Finebilt</h1></div><a class="pdf" download="Finebilt-7471-Panel-Map.pdf" href="/staff/Finebilt-7471-Panel-Map.pdf">Download panel map ↓ PDF</a></header>
+<main><header><div><small>MANUAL PRESS &nbsp; / &nbsp; ELECTRICAL</small><h1>Finebilt</h1></div><a class="pdf" download="Finebilt-7471-Panel-Map.pdf" href="/staff/Finebilt-7471-Panel-Map.pdf">Photo map ↓ PDF</a></header>
 <p>Kasa Industrial Controls · Serial 11-7471 · Drawing 7471-ID</p>
-<p class="warn">Photo reference only. Apparent loose wire ends need inspection before power is restored. A qualified technician must lock out all energy sources, address stored energy and verify isolation before inspection.</p>
+<p class="warn"><strong>Voltage mismatch · 7471-E01</strong> &nbsp; The 2011 drawing places the PanelView 400 on a 120 V AC branch. The installed PanelView 1000 label specifies <strong>24 V DC</strong>. Never apply 120 V AC to that terminal. Have a qualified electrician verify the actual supply and protection before service. Apparent loose wire ends need inspection before power is restored. A qualified technician must lock out all energy sources, address stored energy and verify isolation before inspection.</p>
+<section id="kasa"><small>KASA JOB 7471 &nbsp; / &nbsp; ACOUSTIC SOUNDS, INC. &nbsp; / &nbsp; SALINA, KS</small>
+<h2>Manufacturer drawings</h2>
+<p>The 11-page set dated April 8, 2011 matches the cabinet drawing number. Its title block says “Submittal.” Check installed equipment against the drawings before relying on them.</p>
+<a class="source" href="https://drive.google.com/file/d/1vRm_GjEhHZ3YxApJBanNFXNqHS_iumjP/view?usp=drivesdk" target="_blank" rel="noopener">Open 7471ManualPress.pdf ↗</a>
+<a class="source" href="#archive">PLC and HMI files ↓</a>
+<p class="muted">The original files require Google Drive access. The sheet index below is available here.</p>
+<details open><summary>Find a sheet by part, label or function</summary>
+<input id="filter" type="search" aria-label="Search Kasa drawing index" placeholder="Try 703RTD, ram, water or 1762">
+<div id="hits" role="status"></div><div id="sheets"></div></details>
+<p class="muted">Press 1 and Press 2 are Kasa’s drawing labels. The extruder circuits have no confirmed connection to the separate <a href="/staff/antique-extruder">D.D.W. 1.75</a>.</p></section>
+<h2>Installed equipment</h2>
 <div class="tabs" aria-label="Photo views"><button>Cabinet</button><button>Door</button><button>HMI label</button><button>Nameplate</button></div>
 <div class="grid"><div><div class="pic" id="pic"></div><p><a id="full" target="_blank" rel="noopener">Open full-size photo ↗</a></p></div><div><h2 id="heading"></h2><article aria-live="polite" id="note"></article><div id="rows"></div></div></div>
-<footer><small>REFERENCE LIBRARY</small><h2>Manufacturer documents</h2>
+<section id="archive"><small>RESTRICTED ARCHIVE &nbsp; / &nbsp; ORIGINAL FILES</small>
+<h2>Controller projects</h2>
+<p><a href="https://drive.google.com/file/d/13Ml2Sl5UzLEpweCEbwLCFYQ7RMjUgk-R/view?usp=drivesdk">VINYL.RSS ↗</a> · RSLogix 500 Pro project. Its file metadata shows a last save on December 18, 2012. The 2011 parts list specifies a MicroLogix 1200, 1762-L40BWA, with a 1762-MM1 memory module.</p>
+<p><a href="https://drive.google.com/file/d/1Iv595_e2XvrThd9wEBb5wiVfZzuPSyFn/view?usp=drivesdk">VINYL PRESS.apa ↗</a> · FactoryTalk View HMI application archive. Screen names reference the main display, Press 1, two extruders, manual controls, alarms and diagnostics. Names alone do not confirm installed equipment.</p>
+<p>These are manufacturer-supplied engineering files. Neither has been matched to the running programs. Preserve the current PLC and HMI projects and have a controls engineer compare revisions before any restore.</p>
+<a href="https://drive.google.com/drive/folders/1gJCzuI4PqxQ5VURfxeSMzU-vnmbmd6Rz">Open restricted manufacturer folder ↗</a></section><footer><small>REFERENCE LIBRARY</small><h2>Manufacturer documents</h2>
 <a href="https://literature.rockwellautomation.com/idc/groups/literature/documents/um/1762-um001_-en-p.pdf#page=32">MicroLogix 1200 · Chapter 3 ↗</a>
 <a href="https://literature.rockwellautomation.com/idc/groups/literature/documents/um/2711pc-um002_-en-p.pdf#page=28">PanelView · Page 28 ↗</a>
 <a href="https://www.mouser.com/pdfdocs/SOLAHDSDNC_datasheet.PDF#page=3">Sola SDN-C · Page 3 ↗</a>
-<h2>Original wiring diagram</h2><p>The shop photos do not establish terminal assignments or safety circuits. Request the latest as-built drawing from <a href="https://kasacontrols.com/industrial-control-systems.html">Kasa Controls &amp; Automation</a> using the number on the cabinet plate.</p>
-<a href="tel:+17854043636">Service · 785-404-3636</a><a id="email">Email Kasa with drawing request ↗</a>
-<details><summary>View request text</summary><p id="request">We operate a Finebilt manual press at New Orleans Record Press. Could you send the latest as-built schematics for Kasa panel 11-7471, diagram 7471-ID, including revisions, terminal schedule, PLC I/O assignments, parts list and any available PLC and HMI backups? We can provide the nameplate photo if needed. Thank you.</p></details></footer></main>
+<h2>Service</h2><p><a href="https://kasacontrols.com/industrial-control-systems.html">Kasa Controls &amp; Automation</a> · <a href="tel:+17854043636">785-404-3636</a> · Quote job 7471 and panel 11-7471 when requesting updated drawings.</p></footer></main>
 <script>
 const views=[
 ['/staff/finebilt7.webp','Control cabinet',[
-[26,29,'PLC controller','The layout resembles an Allen-Bradley MicroLogix 1200, likely a 40-point unit. Verify the complete catalog number before selecting a wiring diagram.'],
-[58,29,'Expansion modules','Five apparent I/O modules sit to the right of the controller. Record the catalog numbers from left to right to identify channel types.'],
-[84,29,'Sola power supply','The marking appears to read SDN 10-24-100C, rated 24 V DC at 10 A. The photos do not confirm which branches it feeds.'],
-[26,48,'Circuit protection','The lower left bank includes a Square D breaker and apparent fuse holders. Verify ratings and branch destinations against the original drawings.'],
+[26,29,'PLC controller','Kasa BOM item 16 lists 1762-L40BWA, MicroLogix 1200. Confirm the installed suffix. Sheets E02–E05 cover base inputs and outputs.'],
+[58,29,'Expansion modules','The 2011 BOM lists two 1762-IR4 four-channel resistance inputs. The photo appears to show five expansion units. Verify the installed part numbers and order. See E06 and E07.'],
+[84,29,'Sola power supply','BOM item 46 lists SDN-10-24-100 and describes 5 A output. The shop photo appears to show SDN 10-24-100C. Confirm the actual output rating on the unit.'],
+[26,48,'Circuit protection','See E01 and BOM items 25, 26 and 43. Confirm current branch protection against the installed equipment.'],
 [51,52,'Center terminal strip','Numbered sleeves identify individual conductors. The terminal schedule is needed to match them to field devices.'],
 [76,52,'Right terminal strip','Green and yellow terminals are visible. Grounding, jumpers and field connections remain unverified.'],
 [28,19,'Inspection point','A yellow lead appears to end above the controller. Other ends are visible near the right strip and door. Do not infer their function from color.']]],
-['/staff/finebilt8.webp','Cabinet door',[[67,52,'Touchscreen power','The PanelView is rated 24 V DC. White appears at minus and yellow at plus. The upstream fuse and return path are unknown.'],[51,58,'Communications','A D-sub connector is attached at the serial port. The other endpoint and protocol are unconfirmed.'],[26,66,'Door wiring','An apparent exposed wire end is visible at the connector block. Have a qualified technician identify and secure it before restoring power.']]],
+['/staff/finebilt8.webp','Cabinet door',[[67,52,'Touchscreen power','The installed 2711PC-T10C4D8 requires 24 V DC. Do not use the legacy PanelView 400 supply arrangement on E01.'],[51,58,'Communications','BOM item 15 specifies 1761-CBL-PM02 between the PLC and PanelView. Confirm the present cable and endpoints.'],[26,66,'Door wiring','An apparent exposed wire end is visible at the connector block. Have a qualified technician identify and secure it before restoring power.']]],
 ['/staff/finebilt6.webp','PanelView Plus 6 Compact 1000',[[86,25,'Terminal assembly','Allen-Bradley 2711PC-T10C4D8, Series A. Manufactured April 26, 2016.'],[86,46,'Logic module','2711PC-RP8D, Series B. The module label lists 24 V DC, 70 W.'],[8,54,'Display module','2711P-RDT10C, Series C. Color touch display.']]],
 ['/staff/finebilt3.webp','Kasa cabinet nameplate',[[72,44,'Incoming power','120 V AC, 10 A, 60 Hz, single phase. The touchscreen has a separate 24 V DC rating.'],[72,61,'Enclosure and fault rating','Type 12 enclosure. Short-circuit current rating 10,000 A.'],[72,70,'Drawing and serial','Diagram 7471-ID. Serial 11-7471. Use these identifiers when contacting Kasa.']]]];
 const el=id=>document.getElementById(id),tabs=[...document.querySelectorAll('.tabs button')];
@@ -52,5 +75,30 @@ function show(n){let [src,title,items]=views[n];tabs.forEach((b,i)=>b.setAttribu
 function pick(k){el('note').innerHTML='<b>'+items[k][2]+'</b><p>'+items[k][3]+'</p>';document.querySelectorAll('.pin,.row').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.idx===k))}
 items.forEach(([x,y,name],i)=>{for(let pin of [true,false]){let b=document.createElement('button');b.className=pin?'pin':'row';b.dataset.idx=i;b.setAttribute('aria-label',name);b.innerHTML=pin?i+1:'<span>'+(i+1)+'</span>'+name;b.style.left=x+'%';b.style.top=y+'%';b.onclick=()=>pick(i);el(pin?'pic':'rows').append(b)}});pick(0)}
 tabs.forEach((b,i)=>b.onclick=()=>show(i));show(0);
-el('email').href='mailto:service@kasacontrols.com?subject=Finebilt%20drawing%207471-ID%20%2F%2011-7471&body='+encodeURIComponent(el('request').textContent)
+const sheets=[
+['ID','Drawing index','Acoustic Sounds manual press automation · Kasa 7471-ID'],
+['E01','Power distribution','120 VAC, PLC, PanelView, 24 VDC supply and fuse branches. See the voltage warning above.'],
+['E02','Digital inputs · cycle and position','Extruder start, Press 1 and Press 2 cycle start, ram up, ram down and die position.'],
+['E03','Digital inputs · spares','Additional base inputs shown as spare in the submittal.'],
+['E04','Digital outputs · extruder and presses','Extruder motor contactor, air cylinder, nozzle and zone steam valves. Press 1 hydraulics, air, water, steam and return. Press 2 hydraulics and air.'],
+['E05','Digital outputs · Press 2','Water, steam preheat, hold temperature and return valve.'],
+['E06','Extruder temperature · 1762-IR4','Nozzle 603RTD, Zone 1 607RTD, Zone 2 611RTD, spare 615RTD.'],
+['E07','Press die temperature · 1762-IR4','Press 1 probe 703RTD, Press 2 probe 711RTD. Spares 707RTD and 715RTD.'],
+['L1','Exterior layout','Enclosure and door display placement. The installed display differs.'],
+['L2','Interior layout','Backplate, PLC, expansion modules, power supply and terminal strips.'],
+['BOM','Bill of materials','MicroLogix 1200, 1762-L40BWA, two 1762-IR4 modules, 1762-MM1, 1761-CBL-PM02, PanelView 400 2711P-B4C5A, Sola SDN-10-24-100, Square D QOU110, Bussmann MDL 1 and MDL 2.']
+];
+function searchSheets(){
+ const norm=x=>x.toLowerCase().replace(/[^a-z0-9]/g,'');
+ const query=norm(el('filter').value);
+ const list=el('sheets');list.replaceChildren();
+ sheets.forEach(([id,title,desc],i)=>{
+ if(!norm('7471-'+id+' '+title+' '+desc+' PDF '+(i+1)).includes(query))return;
+ const row=document.createElement('div');row.className='sheet';
+ row.innerHTML='<b>7471-'+id+'<span>PDF p. '+(i+1)+'</span></b><div>'+title+'<span>'+desc+'</span></div>';list.append(row)
+ });
+ el('hits').textContent=list.children.length?list.children.length+' of 11 sheets · Use the PDF page number in Drive.':'No matches. Try a shorter term or clear the search.';
+ list.scrollTop=0
+}
+el('filter').addEventListener('input',searchSheets);searchSheets()
 </script></body></html>
