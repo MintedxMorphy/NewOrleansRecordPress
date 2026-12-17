@@ -1,7 +1,4 @@
-<!doctype html><html lang="en"><head><meta name="referrer" content="no-referrer"><script>
-let passFromCard='';
-if(location.hash.startsWith('#shop=')){passFromCard=location.hash.slice(6);history.replaceState(null,'',location.pathname+location.search+'#files')}
-</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Finebilt | NORP Staff</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Finebilt | NORP Staff</title><style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'DM Sans',sans-serif;background:#0d0f12;color:#e4e2d8;min-height:100vh;padding:0;font-size:17px}
@@ -22,12 +19,6 @@ main{max-width:1160px;margin:auto;padding:32px 20px 65px}header,.tabs{display:fl
 .sheet span{display:block;font-size:15px;color:#bfc5cd}.sheet b{font-size:15px}
 @media(max-width:600px){.sheet{grid-template-columns:78px auto;gap:6px}.sheet b{font-size:13px}.source{font-size:15px}}
 @media print{#sheets{max-height:none;overflow:visible}.sheet{break-inside:avoid}}
-#files{padding:16px;background:#151a20;border:1px solid #334840;border-radius:12px;scroll-margin-top:20px}
-#files form,#actions{display:flex;flex-wrap:wrap;gap:10px}
-#code{min-width:0;width:100%;max-width:360px;background:#0d0f12;border:1px solid #74817c;padding:12px;color:white;font:16px monospace;border-radius:7px}
-#files button[type=submit],#actions a{background:#5dcaa5;color:#091914;font-weight:bold}
-#actions a{padding:11px;border-radius:8px;text-decoration:none}#files [hidden]{display:none}
-#notice{margin:8px 0 0}#actions{margin-top:12px}#actions a:focus-visible{outline:2px solid white}
 </style></head><body><div class="nav">
 <img src="/staff/norp-logo.png" alt="NORP" style="height:70px;margin-right:8px">
 <a href="/staff">Operations Guide</a>
@@ -46,12 +37,9 @@ main{max-width:1160px;margin:auto;padding:32px 20px 65px}header,.tabs{display:fl
 <section id="kasa"><small>KASA JOB 7471 &nbsp; / &nbsp; ACOUSTIC SOUNDS, INC. &nbsp; / &nbsp; SALINA, KS</small>
 <h2>Manufacturer drawings</h2>
 <p>The 11-page set dated April 8, 2011 matches the cabinet drawing number. Its title block says “Submittal.” Check installed equipment against the drawings before relying on them.</p>
-<div id="files"><b>Mechanic downloads</b>
-<p id="hint">Scan the Finebilt shop pass or enter its code here. No Google account required.</p>
-<form id="unlock"><input id="code" type="password" autocomplete="off" spellcheck="false" aria-label="Finebilt shop code" placeholder="Shop code" required><button type="submit">Unlock files</button></form>
-<p id="notice" role="status"></p>
-<div id="actions" hidden><a id="read" target="_blank" rel="noopener">View drawings ↗</a><a id="drawings">Drawings PDF ↓</a><a id="plc">PLC · RSS ↓</a><a id="hmi">HMI · APA ↓</a><button id="lock">Lock files</button></div>
-<p class="muted">Use the PDF for service reference. Controller backups require engineering software. <a href="#archive">Read project notes</a></p></div>
+<a class="source" href="/staff/7471ManualPress.pdf" target="_blank" rel="noopener">View 11-page schematic ↗</a>
+<a class="source" href="/staff/7471ManualPress.pdf" download>Download PDF ↓</a>
+<p class="muted">Select a sheet below to open its page in the PDF. <a href="#archive">Controller project notes</a></p>
 <details open><summary>Find a sheet by part, label or function</summary>
 <input id="filter" type="search" aria-label="Search Kasa drawing index" placeholder="Try 703RTD, ram, water or 1762">
 <div id="hits" role="status"></div><div id="sheets"></div></details>
@@ -59,12 +47,12 @@ main{max-width:1160px;margin:auto;padding:32px 20px 65px}header,.tabs{display:fl
 <h2>Installed equipment</h2>
 <div class="tabs" aria-label="Photo views"><button>Cabinet</button><button>Door</button><button>HMI label</button><button>Nameplate</button></div>
 <div class="grid"><div><div class="pic" id="pic"></div><p><a id="full" target="_blank" rel="noopener">Open full-size photo ↗</a></p></div><div><h2 id="heading"></h2><article aria-live="polite" id="note"></article><div id="rows"></div></div></div>
-<section id="archive"><small>RESTRICTED ARCHIVE &nbsp; / &nbsp; ORIGINAL FILES</small>
+<section id="archive"><small>KASA 7471 &nbsp; / &nbsp; PROJECT RECORDS</small>
 <h2>Controller projects</h2>
 <p><b>VINYL.RSS</b> · RSLogix 500 Pro project. Its file metadata shows a last save on December 18, 2012. The 2011 parts list specifies a MicroLogix 1200, 1762-L40BWA, with a 1762-MM1 memory module.</p>
 <p><b>VINYL PRESS.apa</b> · FactoryTalk View HMI application archive. Screen names reference the main display, Press 1, two extruders, manual controls, alarms and diagnostics. Names alone do not confirm installed equipment.</p>
-<p>These are manufacturer-supplied engineering files. Neither has been matched to the running programs. Preserve the current PLC and HMI projects and have a controls engineer compare revisions before any restore.</p>
-<a href="#files">Go to mechanic downloads ↑</a></section><footer><small>REFERENCE LIBRARY</small><h2>Manufacturer documents</h2>
+<p>These two engineering projects are held separately from the public drawings. Neither has been matched to the running programs. Preserve the current PLC and HMI projects and have a controls engineer compare revisions before any restore.</p>
+<a href="#kasa">Back to drawings ↑</a></section><footer><small>REFERENCE LIBRARY</small><h2>Manufacturer documents</h2>
 <a href="https://literature.rockwellautomation.com/idc/groups/literature/documents/um/1762-um001_-en-p.pdf#page=32">MicroLogix 1200 · Chapter 3 ↗</a>
 <a href="https://literature.rockwellautomation.com/idc/groups/literature/documents/um/2711pc-um002_-en-p.pdf#page=28">PanelView · Page 28 ↗</a>
 <a href="https://www.mouser.com/pdfdocs/SOLAHDSDNC_datasheet.PDF#page=3">Sola SDN-C · Page 3 ↗</a>
@@ -107,42 +95,10 @@ function searchSheets(){
  sheets.forEach(([id,title,desc],i)=>{
  if(!norm('7471-'+id+' '+title+' '+desc+' PDF '+(i+1)).includes(query))return;
  const row=document.createElement('div');row.className='sheet';
- row.innerHTML='<b>7471-'+id+'<span>PDF p. '+(i+1)+'</span></b><div>'+title+'<span>'+desc+'</span></div>';if(!el('actions').hidden){
- const open=document.createElement('a');open.href=el('read').href+'#page='+(i+1);open.target='_blank';open.rel='noopener';open.textContent='Open page '+(i+1)+' ↗';row.lastChild.append(open)}
- list.append(row)
+ row.innerHTML='<b>7471-'+id+'<span>PDF p. '+(i+1)+'</span></b><div>'+title+'<span>'+desc+'</span></div>';const link=document.createElement('a');link.href='/staff/7471ManualPress.pdf#page='+(i+1);link.target='_blank';link.rel='noopener';link.textContent='Open page '+(i+1)+' ↗';row.lastChild.append(link);list.append(row)
  });
- el('hits').textContent=list.children.length?list.children.length+' of 11 sheets · Use the page number in the drawings PDF.':'No matches. Try a shorter term or clear the search.';
+ el('hits').textContent=list.children.length?list.children.length+' of 11 sheets · Select a page to view the drawing.':'No matches. Try a shorter term or clear the search.';
  list.scrollTop=0
 }
 el('filter').addEventListener('input',searchSheets);searchSheets()
-const docs=[['drawings','7471ManualPress.pdf'],['plc','VINYL.RSS'],['hmi','VINYL PRESS.apa']];
-const bytes=new TextEncoder();
-function lockFiles(){
- for(const [id] of docs){const a=el(id);if(a.hasAttribute('href'))URL.revokeObjectURL(a.href);a.removeAttribute('href')}
- el('read').removeAttribute('href');el('actions').hidden=true;el('hint').hidden=false;el('unlock').hidden=false;el('notice').textContent='';el('code').value='';searchSheets()
-}
-async function unlock(raw){
- if(el('unlock').hidden)return
- const key=raw.toUpperCase().replace(/[\s-]/g,'');el('code').value=''
- if(!/^[A-Z2-7]{24}$/.test(key)){el('notice').textContent='Check the 24 characters printed on the Finebilt pass.';return}
- el('unlock').hidden=true;el('notice').textContent='Opening files on this device…'
- let stage='network'
- try{
- const k=await crypto.subtle.importKey('raw',bytes.encode(key),'PBKDF2',false,['deriveKey'])
- const results=await Promise.all(docs.map(async ([id,name])=>{
- const response=await fetch('/staff/7471-'+id+'.bin');if(!response.ok)throw Error()
- return new Uint8Array(await response.arrayBuffer())
- }))
- stage='unlock'
- const plaintext=await Promise.all(results.map(async (buf,i)=>{
- const secret=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:buf.slice(0,16)},k,{name:'AES-GCM',length:256},false,['decrypt'])
- return crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(16,28),additionalData:bytes.encode(docs[i][1])},secret,buf.slice(28))
- }))
- docs.forEach(([id,name],i)=>{el(id).download=name;el(id).href=URL.createObjectURL(new Blob([plaintext[i]],{type:i===0?'application/pdf':'application/octet-stream'}))})
- el('read').href=el('drawings').href;el('actions').hidden=false;el('hint').hidden=true;el('notice').textContent='3 files unlocked. Lock when finished. Downloaded copies stay on this device.';searchSheets()
- }catch{lockFiles();el('notice').textContent=stage==='network'?'Could not load files. Check your connection and retry.':'Files could not be unlocked. Check the code and try again.'}
-}
-el('lock').onclick=lockFiles;el('unlock').onsubmit=e=>{e.preventDefault();unlock(el('code').value)}
-if(passFromCard){unlock(passFromCard);passFromCard='';el('files').scrollIntoView()}
-window.addEventListener('pagehide',lockFiles)
 </script></body></html>
