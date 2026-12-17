@@ -29,6 +29,7 @@ const nextConfig = {
   },
   async rewrites() {
     return [
+      { source: '/staff/finebilt', destination: '/staff/finebilt.html' },
       {
         source: '/staff',
         destination: '/staff/index.html',
