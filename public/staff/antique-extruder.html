@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Antique Extruder | NORP Staff</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>D.D.W. 1.75 Antique Extruder | NORP Staff</title><style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'DM Sans',sans-serif;background:#0d0f12;color:#e4e2d8;min-height:100vh;padding:0;font-size:17px}
@@ -16,6 +16,8 @@ figure{text-align:center}.row{padding:10px 14px}button{font-weight:600}.tabs but
 #sheet{display:none}.checks li{line-height:1.45;margin:12px 0 12px 20px}.refs{display:flex;flex-wrap:wrap;gap:8px 18px}
 @media(max-width:760px){.portrait{max-width:235px}.grid{gap:0}figure p{margin-bottom:0}.tabs{display:grid;grid-template-columns:1fr 1fr}.tabs button{min-height:44px}}
 @media print{body,main,p,b,small,.warn{color:black;background:white}main{padding:0;font-size:11pt}.nav,.grid,.tabs,header button,footer{display:none}#sheet{display:block}h1{font-size:28px}h2{font-size:16px;break-after:avoid}p,li{break-inside:avoid}.checks{break-before:page}}
+ .tabs button:nth-child(9){order:-2}.tabs button:nth-child(5){order:-1}
+@media print{.checks{break-before:auto}body{font-size:10pt}p{margin:4px 0 8px}article{break-inside:avoid}}
 </style></head><body><div class="nav">
 <img src="/staff/norp-logo.png" alt="NORP" style="height:70px;margin-right:8px">
 <a href="/staff">Operations Guide</a>
@@ -29,25 +31,29 @@ figure{text-align:center}.row{padding:10px 14px}button{font-weight:600}.tabs but
 </div>
 
 <main><header><div><small>NORP &nbsp; / &nbsp; PVC PREPARATION &nbsp; / &nbsp; 17 DEC 2026</small><h1>Antique Extruder</h1></div><button class="pdf" id="print">Print field notes</button></header>
-<p>Standalone, belt-driven extruder · Manufacturer, model and year unknown</p>
-<p class="warn"><strong>Before startup</strong> &nbsp; Keep the machine isolated pending qualified inspection. The photos show accessible belts and loose leads. The supply rating and protective controls remain unverified.</p>
-<div class="tabs" aria-label="Photo views"><button>Machine</button><button>Power panel</button><button>Controller backs</button><button>Enclosure label</button></div>
+<p><b>D.D.W. Inc. · Nashville, Tennessee</b> &nbsp; / &nbsp; Model 1.75 · Serial appears to be 416 · Year unknown</p>
+<p class="warn"><strong>Before startup</strong> &nbsp; Keep the machine isolated pending qualified inspection. The D.D.W. plate lists a 220 V three-phase motor and 115 V single-phase auxiliary loads, both 60 Hz. The separate cabinet has a partly obscured voltage warning. Have a qualified electrician verify every feed and load before energizing.</p>
+<div class="tabs" aria-label="Photo views"><button>Machine</button><button>Power panel</button><button>Controller backs</button><button>Enclosure label</button><button>Heat zones</button><button>Die end</button><button>Air clutch</button><button>Terminal strips</button><button>D.D.W. plate</button><button>Main controls</button><button>Dayton motor</button></div>
 <div class="grid"><figure><div class="pic" id="pic"></div><p><a id="full" target="_blank" rel="noopener">Open original photo ↗</a></p></figure>
 <div><h2 id="heading"></h2><article aria-live="polite" id="note"></article><div id="rows"></div></div></div>
 <section id="sheet"></section>
 <section class="checks"><small>RESTORATION RECORD &nbsp; / &nbsp; OPEN ITEMS</small>
-<h2>What would identify this machine?</h2>
-<p>The separate temperature cabinet may be a later addition. Its label identifies the box alone. Look for an original maker’s plate or casting marks on the frame, drive housing and barrel support. A motor plate identifies the motor and can help establish drive requirements.</p>
+<h2>D.D.W. and record pressing</h2>
+<p>The 1989 International Buyer’s Guide lists manual and automatic <b>SHURE SHOT</b> extruders under D.D.W. of Nashville. Use that name when searching for parts or service records. The plate does not confirm the product line for this particular unit.</p><p>William S. Westermann assigned a phonograph-record machine patent to D.D.W. Inc. of Nashville. Filed in 1966 and granted in 1970, it illustrates a nozzle and cut-off mechanism in Figure 5. The patent documents the maker’s work in record pressing. It does not date this unit or establish a match to Model 1.75. No model-specific wiring drawing has been verified.</p>
 <h2>Inspection list for qualified personnel</h2>
 <ul>
 <li><b>Isolation and drive.</b> Follow the plant lockout procedure, control stored energy and verify isolation before servicing. Document the motor plate, reducer markings and ratio. Inspect belt condition, guard coverage, feed opening protection, anchoring and stop controls.</li>
+<li><b>Air clutch.</b> The plate marks 80 psi maximum. This is a limit, not an operating setting. Include compressed air and stored mechanical energy in the isolation procedure. Verify the clutch, pneumatic controls and restart protection before release.</li>
 <li><b>Power and protection.</b> Confirm the supply, phase, grounding, transformer connections, fuse classes, conductor condition and motor overload protection. Account for loose leads, taped joints and open panel holes. A warning sticker cannot establish a supply rating.</li>
-<li><b>Temperature controls.</b> Record the three controller model numbers, sensor types, heater ratings and locations. Trace each sensor to its controller and each output through the relays to its load. Check the independent high-temperature shutdown and response to sensor failure.</li>
+<li><b>Temperature controls.</b> Record each FDC-9100 order code, sensor types, heater ratings and locations. Trace each sensor to its controller and each output through the relays to its load. Check the independent high-temperature shutdown and response to sensor failure.</li>
 <li><b>Barrel and discharge.</b> Document the die, discharge guards, residual compound and pressure protection. Confirm a clear material path, ventilation, supplier guidance for the actual PVC formulation and a written commissioning procedure before a powered trial.</li>
 </ul>
 <p>This photo record does not establish wiring, operating temperatures, rotation direction or readiness to run.</p></section>
 <footer><small>REFERENCE LIBRARY</small><h2>Parts and safety references</h2>
 <div class="refs">
+<a href="https://manuals.plus/m/c44b271faf95f0bb7ca90b82b69435f4702b25ba96b55feaebeea3c8cf055907.pdf#page=163">1989 buyer’s guide · DDW listing ↗</a>
+<a href="https://www.futuredesigncontrols.com/Docs/FDC_91_71_81_41_User_Manual-August-2024.pdf">Future Design Controls · FDC-9100 manual ↗</a>
+<a href="https://patentimages.storage.googleapis.com/fc/48/f4/713f72896ad50a/US3514813.pdf">D.D.W. patent · US 3,514,813 ↗</a>
 <a href="https://www.hubbell.com/wiegmann/en/products/n12-jic-continuous-hinge-12x12x6-carbon-steel-gray/p/19519410">Wiegmann B121206CH ↗</a>
 <a href="https://documents.hammondpowersolutions.com/documents/Literature/Catalog_and_HPS_Info/HPS-Standard-Product-Catalog-%28HTP-16%29.pdf#page=37">Hammond PH series catalog ↗</a>
 <a href="https://www.finglai.com/products/relays/solid-state-relays/ASH-DA/ASH-25DA.html">ASH-25DA comparison listing ↗</a>
@@ -61,13 +67,13 @@ const views=[
 [56,29,'Feed hopper','The window shows the material level. The hopper appears to feed the horizontal barrel below. The dark mark near the upper edge merits a closer look.'],
 [9,47,'Discharge end','The left-hand projection appears to be the outlet. A close side view would help identify the die and any PVC portioning hardware.'],
 [23,52,'Purge and timer controls','Two switches carry PURGE and TIMER labels. Their present functions are unknown. Open holes and loose leads below the cover warrant inspection.'],
-[52,47,'Three temperature controllers','Handwriting appears to identify Barrel Zone 1 in the middle and Barrel Zone 2 on the right. The left label is too faint to assign to the die.'],
+[52,47,'Three temperature controllers','The close-up confirms Die Zone, Barrel Zone 1 and Barrel Zone 2 from left to right. All three faces read FDC-9100.'],
 [79,52,'Belt drive','Belts link the lower pulley to the upper drive. The side mesh leaves the front visibly open in this photo. Confirm complete guarding before operation.'],
 [62,62,'Motor and drive housing','The motor sits below the barrel. Photograph its plate and the upper housing markings to establish horsepower, speed, phase and reduction ratio.']]],
 ['/staff/extruder-power.webp','Control power and switching',[
 [33,33,'Hammond control transformer','The label reads 250 VA, 50/60 Hz and 80 °C rise. The catalog number appears to begin PH250. The suffix and connected voltages need confirmation. The rise is a transformer rating, not a PVC setpoint.'],
 [45,30,'Transformer fuse','A cartridge fuse sits on the transformer assembly. Its exact type and protected circuit need verification.'],
-[69,40,'Voltage warning','The orange label appears to read 480 VOLTS. Wires obscure part of the text. Treat this as a hazard warning only. The machine input and phase are unknown.'],
+[69,40,'Voltage warning','The orange label appears to read 480 VOLTS. Wires obscure part of the text. Treat this as a hazard warning only. It does not establish a 480 V supply or override the D.D.W. plate.'],
 [71,47,'Four fuse positions','Four cartridge fuses are visible here in addition to the transformer fuse. One has a different color band. Verify every marking against its circuit before selecting replacements.'],
 [50,62,'Five solid-state relays','The row appears marked AOLE ASH-25DA. A same-code listing describes a 25 A DC-controlled AC relay. Verify the installed parts, ratings and heat sinking. Five relays do not establish five zones.']]],
 ['/staff/extruder-door.webp','Controller connections',[
@@ -78,12 +84,43 @@ const views=[
 ['/staff/extruder-plate.webp','Cabinet identification',[
 [51,39,'Wiegmann B121206CH','Hubbell lists this as a gray 12 × 12 × 6 inch Type 12 steel enclosure with a continuous hinge. It identifies the housing only.'],
 [49,62,'Enclosure classification','The rating applies to the enclosure as specified by its manufacturer. The installed condition of the cutouts, seals and cable entries needs inspection.']]]
+,
+['/staff/extruder-zones.webp','FDC-9100 temperature controls',[
+[25,48,'Die Zone · left','The front label confirms the die channel. The display is dark in this photo. No setpoint or sensor type can be read.'],
+[52,48,'Barrel Zone 1 · center','The first labeled barrel channel. Trace the sensor and output to confirm which physical heater bands it controls.'],
+[81,48,'Barrel Zone 2 · right','The second labeled barrel channel. Check all three full order codes against the Future Design Controls manual. Five relays may serve multiple loads across the three zones.']]],
+['/staff/extruder-end.webp','Die and air hardware',[
+[46,25,'Discharge opening','This end view shows the die face and a projecting metal part. The cut-off arrangement and guarding need confirmation.'],
+[46,39,'Barrel','Several bands are visible along the barrel. Their ratings and assignment to the two barrel channels remain unknown.'],
+[56,68,'Hanging leads','Several leads and connectors hang near the starter. Have them identified, inspected and secured under lockout.'],
+[49,81,'Air preparation','Air hardware and a gauge sit below the controls. Trace the air lines to identify the clutch circuit and verify pressure control.']]],
+['/staff/extruder-starter.webp','Cutler-Hammer controls',[
+[30,33,'Control enclosure','Cutler-Hammer branding is visible. An internal catalog number is needed to identify the starter and overload hardware.'],
+[42,73,'Start and Stop / Reset','These are control buttons. Neither confirms electrical isolation or emergency-stop protection.'],
+[74,95,'Air clutch · 80 psi maximum','The tag below the controls gives a pressure ceiling for the air clutch. Obtain the clutch documentation before specifying a working pressure.']]],
+['/staff/extruder-wiring.webp','Terminal strips and splices',[
+[64,30,'Upper splices','Several connectors are visible. Their purpose, ratings and conductor condition require physical inspection.'],
+[46,46,'Upper terminal strip','Record identifiers and destinations under verified isolation. This view cannot establish terminal functions.'],
+[47,63,'Lower strip','A green conductor is visible. Verify grounding and bonding independently of wire color.']]],
+['/staff/extruder-ddw.webp','D.D.W. Inc. · Nashville, Tenn.',[
+[40,50,'Plastic Extruder · Model 1.75','The number is stamped in the Model field. The plate does not specify screw diameter or units.'],
+[66,50,'Serial · likely 416','The stamp appears to read 416. Glare and a dark mark cross the digits. Confirm the number on the plate before ordering parts.'],
+[40,66,'Motor · 220 V, three-phase, 60 Hz','Original machine rating. Check the motor driving the lower belt pulley and its own nameplate for current ratings and horsepower.'],
+[40,81,'Other elements · 115 V, single-phase, 60 Hz','The plate groups other loads together. It does not identify the present heater voltages, transformer configuration or number of incoming feeds.']]],
+['/staff/extruder-controls.webp','Main panel and timer',[
+[52,20,'Analog meter','The range and measured quantity are unclear. Do not interpret the needle position as proof of isolation.'],
+[51,53,'Pilot light and main toggle','The yellow labels identify the main control. A switch position or dark lamp cannot verify that the cabinet is de-energized.'],
+[52,72,'Panel fuse','The current marking is damaged. Confirm the correct protection from the circuit documentation.'],
+[89,43,'Timer','The dial at right is marked in seconds. The relationship to purge and clutch controls has not been traced.']]],
+['/staff/extruder-dayton.webp','Dayton motor label',[
+[51,46,'Dayton · 1/25 hp, 115 V','The marking appears to read MG0822032171010. This small motor differs from the three-phase drive rating. Its function may be auxiliary. A wider photo showing what it drives would confirm its role.'],
+[54,63,'Speed and current','The label lists 50/60 Hz, 2720/3120 rpm, 0.68/0.75 A, Class B insulation and 40 °C ambient. These figures apply only to this motor.']]]
 ];
 const el=id=>document.getElementById(id),tabs=[...document.querySelectorAll('.tabs button')];
-function show(n){let [src,title,items]=views[n];tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===n));el('heading').textContent=title;let img=new Image();img.src=src;img.className=n===3?'flip':'';el('pic').classList.toggle('portrait',n<2);img.alt=title;el('pic').replaceChildren(img);el('full').href=src.startsWith('data:')?URL.createObjectURL(new Blob([Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0))],{type:'image/webp'})):src;el('rows').replaceChildren();
+function show(n){let [src,title,items]=views[n];tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===n));el('heading').textContent=title;let img=new Image();img.src=src;img.className=n===3?'flip':'';el('pic').classList.toggle('portrait',[0,1,5,6,7,9].includes(n));img.alt=title;el('pic').replaceChildren(img);el('full').href=src.startsWith('data:')?URL.createObjectURL(new Blob([Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0))],{type:'image/webp'})):src;el('rows').replaceChildren();
 function pick(k){el('note').innerHTML='<b>'+items[k][2]+'</b><p>'+items[k][3]+'</p>';document.querySelectorAll('.pin,.row').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.idx===k))}
 items.forEach(([x,y,name],i)=>{for(let pin of [true,false]){let b=document.createElement('button');b.className=pin?'pin':'row';b.dataset.idx=i;b.setAttribute('aria-label',name);b.innerHTML=pin?i+1:'<span>'+(i+1)+'</span>'+name;b.style.left=x+'%';b.style.top=y+'%';b.onclick=()=>{pick(i);if(innerWidth<=760)el("note").scrollIntoView({block:"nearest"})};el(pin?'pic':'rows').append(b)}});pick(0)}
-tabs.forEach((b,i)=>b.onclick=()=>show(i));show(0);
+tabs.forEach((b,i)=>b.onclick=()=>show(i));show(8);
 
 views.forEach(([,title,items])=>{const h=document.createElement('h2');h.textContent=title;el('sheet').append(h);items.forEach(([, ,name,desc])=>{const p=document.createElement('p');p.innerHTML='<b>'+name+'</b> &mdash; '+desc;el('sheet').append(p)})})
 el('print').onclick=()=>window.print()
