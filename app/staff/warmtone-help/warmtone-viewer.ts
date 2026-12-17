@@ -72,12 +72,49 @@ export default String.raw`<!doctype html><html lang="en"><head><meta charset="ut
 #trace .pinbar button{font-size:12px;padding:7px 9px}
 #trace .pinbar button[aria-pressed=true]{border-color:#106e71;background:#dff1ee;color:#095753}
 #trace .pinbar button.warn{background:#fff1db;border-color:#d58633;color:#6f3a04}
-#trace .wire{padding:15px;font-size:14px;line-height:1.5}
-#trace .wire h4{margin:0 0 8px}
-#trace .wire div{padding:11px 14px;border-radius:6px;background:white;border:1px solid #d0dde1}
-#trace .wire div+div{margin-top:8px}
-#trace .wire div.gap{border:1.5px dashed #c17a38;background:#fff7ed}
-#trace .wire div b{display:block}
+#signals{font-size:13px;line-height:1.46}
+#signals .pathHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;color:white;background:#172e39}
+#signals .pathHead strong{font-size:15px}
+#signals .pathHead select{background:#284650;border:1px solid #57747f;color:white}
+#signals .circuit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:13px;gap:8px;list-style:none;margin:0}
+#signals .circuit li{padding:10px;background:white;border:1px solid #d4e1e4;border-radius:7px;overflow-wrap:anywhere;min-width:0;border-top:3px solid var(--ink)}
+#signals .circuit li.unknown{background:#fff7e9;border:1px dashed #bc762f;color:#75430d}
+#signals .circuit span{display:block;font-size:12px;color:#546974}
+#signals .circuit b{display:block;line-height:1.3;margin:5px 0;font-size:14px}
+#signals .caps{letter-spacing:.7px;color:inherit;font-size:10px}
+#signals .crew{padding:0 13px 10px}
+#signals .crew p{margin:0 0 5px}
+#signals .crew dl{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:6px 0 10px}
+#signals .crew dl div{min-width:0;padding-top:6px;border-top:1px solid #dae4e8}
+#signals .crew dt{font-size:12px;color:#526471}
+#signals .crew dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+#signals .crew dd.empty{color:#825021;font-weight:400}
+#signals .crew .wide{margin:0}
+#signals details{border-bottom:1px solid var(--line)}
+#signals summary{font-size:14px;padding:11px 0}
+#signals details p,#signals li{font-size:13px;color:#374f5b}
+#signals details p{margin:0 0 10px}
+#signals ol.steps{margin:0 0 10px;padding-left:18px}
+#signals ol.steps li{margin-bottom:6px}
+#signals .statusKey{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;margin:7px 0 12px}
+#signals .statusKey dt{font:600 12px ui-monospace,monospace;color:#244c57;align-self:center}
+#signals .statusKey dd{margin:0}
+#signals a{font-weight:600;text-underline-offset:2px}
+#trace.wiring #annotations .noteHeader,#trace.wiring #annotations #observed,#trace.wiring #annotations #writeNote{display:none}
+#trace.wiring #supportShortcut{display:block}
+#supportShortcut{display:none}
+#trace .request{overflow-wrap:anywhere}
+@media(max-width:550px){
+ #signals .circuit{grid-template-columns:1fr;padding:9px;gap:5px}
+ #signals .circuit li{border-top:1px solid #d4e1e4;border-left:3px solid var(--ink);padding:7px 10px}
+ #signals .circuit b{font-size:13px;margin:1px 0}
+ #signals .circuit .caps{float:right;margin-left:6px;color:#5b6b70}
+ #signals .crew{padding:0 10px 10px}
+ #signals .pathHead{padding:8px 10px}
+ #trace .modes button{white-space:normal}
+ #notes .grid{grid-template-columns:1fr}
+ #notes select{max-width:100%}
+}
 #trace #guideLine{font-size:12px;margin:7px 0;color:#795024}
 #trace .hint{margin-top:8px}
 #trace #observed{line-height:1.5}
@@ -174,14 +211,44 @@ export default String.raw`<!doctype html><html lang="en"><head><meta charset="ut
  <p class="mini">These landmarks apply to the photographed press. No photo identifies a specific probe channel. A dashed line follows a visible hose only.</p>
 </div>
 <div id="signals" hidden>
- <div class="mapBlock wire">
- <h4>Electrical path · Identification only</h4>
- <div><b id="wireSensor"></b>VT-CRS-0063 · Process manifold thermocouple</div>
- <div class="gap"><b>Unverified connections</b>Installed probe tag, cable ID, intermediate connections, panel, input channel and + / − terminals are unknown. Do not assign them by cable color or by the order of the readings.</div>
- <div><b>Thermocouple input module</b>Confirm the module and input assignment for this press against the Viryl electrical drawing.</div>
- <div><b id="wireRead"></b>The screen displays heating and cooling values from the same measurement point.</div>
+ <div class="mapBlock">
+  <div class="pathHead"><strong id="pathTitle">Signal path</strong><select id="wirePress" aria-label="Press for wiring"><option>Press 1</option><option>Press 2</option></select></div>
+  <ol class="circuit" aria-label="Signal path from probe to screen">
+   <li><span class="caps">Probe</span><b id="wireSensor"></b><span>VT-CRS-0063</span></li>
+   <li class="unknown"><span class="caps">Wiring</span><b>Unverified</b><span>Lead → terminal → PLC input</span></li>
+   <li><span class="caps">HMI</span><b id="wireRead"></b><span id="wirePair"></span></li>
+  </ol>
+  <div class="crew">
+   <p class="mini"><strong>Field notes</strong> · Local crew observations require drawing confirmation.</p>
+   <dl id="wireFacts" aria-live="polite"></dl>
+   <button class="wide on" id="wireEdit">Record connections</button>
+  </div>
  </div>
- <p class="mini">A screen label identifies the reported temperature. It cannot establish an electrical terminal. Confirm probe depth, thread, seal, torque and the entire signal path with Viryl before replacement.</p>
+ <div class="hint"><b>If all three readings freeze together</b>Compare the 20-minute HMI trend with time-matched PLC values from Viryl. Moving inputs with a flat screen point toward the display or data path. If both are flat through changing cycles, have support check the shared input module and configuration before concluding three probes failed.</div>
+ <details><summary>How to match wire numbers to readings</summary>
+  <p>Wire labels can be sequential, refer to a drawing sheet and line, or encode a PLC address. The convention for this build is unknown. Three adjacent numbers do not prove Input, Top and Bottom order.</p>
+  <ol class="steps">
+   <li>Match the press serial and panel ID to the as-built drawing revision. Find the wire numbering legend and the thermocouple termination sheet.</li>
+   <li>In the matching Productivity Suite project, compare the I/O Configuration List and tag database with the HMI tags. Record the rack, slot and channel for each named signal. A software tag can be renamed.</li>
+   <li>On the drawing, follow that channel through each terminal and junction to the cable and probe tag. Record both lead numbers and the drawing revision. Keep conflicting entries unresolved.</li>
+  </ol>
+  <p>Heat/Cool Valves shows the last cycle’s high and low readings. Compare trends over a full cycle, not a single displayed value. Screen order, wire color and similar temperatures cannot establish polarity or channel identity.</p>
+  <p><a target="_blank" rel="noopener" href="https://www.automationdirect.com/productivity/software/features/software-features">Productivity Suite tags ↗</a> · <a target="_blank" rel="noopener" href="https://help.autodesk.com/cloudhelp/2015/ENU/AutoCAD-Electrical/files/GUID-8395DE54-9DA0-45E6-9791-1B3CADAFDA5D.htm">Numbering examples ↗</a></p>
+ </details>
+ <details><summary>PLC hardware and P2-08THM status guide</summary>
+  <p><strong>Reported MK1 controls</strong> · AutomationDirect Productivity2000. The P2-550 is the CPU, P2-16NE3 handles discrete inputs, P2-16TD2P handles discrete outputs and P2-FILL covers an empty slot. None of these identifies the thermocouple input channel.</p>
+  <p><strong>Candidate only</strong> · The P2-08THM is an eight-channel thermocouple input module. Confirm the installed part and slot for this press. If confirmed, its display can show these channel states.</p>
+  <dl class="statusKey">
+   <dt>OPEN</dt><dd>Open signal circuit. The break could be anywhere along the path.</dd>
+   <dt>UNDER</dt><dd>Below the configured range.</dd>
+   <dt>OVER</dt><dd>Above the configured range.</dd>
+   <dt>SPARE</dt><dd>Channel disabled in configuration.</dd>
+   <dt>°F / °C</dt><dd>Reported temperature. Check whether it changes with the cycle.</dd>
+  </dl>
+  <p>Reference only. This model has no live PLC connection. Keep the cabinet closed and request diagnostics from qualified service personnel.</p>
+  <p><a target="_blank" rel="noopener" href="https://cdn.automationdirect.com/static/manuals/p2userm_12_17/inserts/p2-08thm.pdf#page=7">P2-08THM display guide ↗</a> · <a target="_blank" rel="noopener" href="https://cdn.automationdirect.com/static/manuals/p2userm_12_17/p2userm_12_17.html">Module index ↗</a></p>
+ </details>
+ <details><summary>Which fault numbers apply?</summary><p>Viryl MAN-00016 Rev. 3.00, pp. 160–161 lists 2108 for panel temperature and 2110 for hydraulic oil. Fault 2119 concerns moulds too hot to open and has several possible causes. None of these numbers identifies a manifold wire.</p></details>
 </div>
 <div id="hmi" hidden>
 <div class="screen"><img id="example" alt="Temperature reading diagram"><div id="spots"></div></div>
@@ -190,16 +257,17 @@ export default String.raw`<!doctype html><html lang="en"><head><meta charset="ut
 <p class="mini"><strong>On the press</strong> &nbsp; Run Screen → Heat/Cool Valves → Temperature Trend shows the last 20 minutes. Calibrate saves a new baseline. Leave it alone when viewing readings.</p>
 </div>
 </div>
-<div>
+<div id="annotations">
 <div id="bound"><div class="caps" id="which"></div><h3 id="what"></h3><p id="meaning"></p></div>
 <div class="legendLeft"><b>Where to look on the manifold</b><span id="route"></span></div>
 <button id="jumpPipe" class="wide on">View process piping in 3D</button>
 <button id="jumpElbow" class="wide">Highlight fluid fittings in 3D</button>
 <div class="hint"><b>Verify before replacing</b>All three use VT-CRS-0063. The manual shows the fluid circuit. Exact threaded ports, insertion depth, sealing details and electrical terminals still need manufacturer confirmation.</div>
+<button class="wide" id="supportShortcut">View request for Viryl ↓</button>
 <div class="line noteHeader"><b>Field notes</b><select id="pressPick" aria-label="Press for notes"><option>Press 1</option><option>Press 2</option></select></div>
 <div id="observed" class="mini"></div><button id="writeNote" class="wide">Record connections</button>
 </div></div>
-<div class="meta"><details><summary>What to request from Viryl</summary>
+<div class="meta"><details id="serviceRequest"><summary>What to request from Viryl</summary>
 <p class="request" id="askViryl"></p>
 <button id="copyText">Copy request</button><a href="https://adapt.viryltech.com/" target="_blank" rel="noopener">Open ADAPT ↗</a><span id="copyStatus" role="status"></span>
 </details>
@@ -528,7 +596,9 @@ function updatePanel(){
  html+=note(b?'Zone location only':port?'Hose fittings only':'Schematic fluid paths',b?'The colored sleeves identify sections. Probe holes, lead routing and terminals require machine-specific verification.':port?'These are fluid connections. Page 108 identifies flow direction. The temperature sensors are on the manifold.':'Line colors show which mould each reading serves. Exact tap locations, hose routes and electrical terminations are unverified.');
  html+='<button class="wide" id="record">Record physical connections</button>'+refs(b?'24, 71, 158–159':'30, 82–84, 108');
  }else{let d=details[view];html+='<h1>'+d[0]+'</h1><p>'+d[1]+'</p>'+wide(d[4],d[3])+wide('Whole machine','all')+refs(d[2])}
+ if(m||port||view==='hmi'||view==='all'||view==='press')html+='<button class="wide" id="openWiring">Manifold wiring &amp; PLC guide</button>';
  panel.innerHTML=html;panel.parentNode.scrollTop=0;
+ if($('openWiring'))$('openWiring').onclick=()=>{openTrace();setMap('signals')};
  if($('showRead'))$('showRead').onclick=()=>{openTrace();setMap('hmi')};
  if($('shopPhotos'))$('shopPhotos').onclick=()=>{openTrace();setMap('photos')};
  if($('record'))$('record').onclick=()=>openNotes(i<0?b?3:0:i);
@@ -618,12 +688,16 @@ can.onkeydown=e=>{let k=e.key;if(k.startsWith('Arrow')){e.preventDefault();orbit
 
 const machine=$('machine'),channel=$('channel'),fields=$('fields'),storageKey='norp-wt-field-1';
 channel.innerHTML=names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
+const wireFields=['Panel ID','PLC tag','Rack / slot / channel','Terminal block / pair','Wire IDs (+ / −)','Module status'];
 let data={};try{data=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch{}
 function form(){
  let key=machine.value+' / '+names[channel.value],a=machine.value+' serial';
  fields.innerHTML='<div class="grid">'+['Press serial','Viryl part number','Sensor end / tag','Connector / cable ID','Panel / module / input','Drawing number & revision'].map((t,i)=>'<label>'+t+'<input id="n'+i+'" autocomplete="off"></label>').join('')+'</div><label>Observed routing, photo references and open questions<textarea id="n6" rows="4"></textarea></label><br>';
+ if(+channel.value<3){
+  fields.insertAdjacentHTML('beforeend','<h4>Manifold wiring · observations only</h4><div class="grid">'+wireFields.map((t,i)=>'<label>'+t+'<input id="n'+(7+i)+'" autocomplete="off"></label>').join('')+'</div>');
+ }
  $('saved').textContent='';
- for(let i=0;i<7;i++){let el=$('n'+i),k=i===0?a:key+' / '+el.parentNode.textContent;el.value=data[k]??(i===1&&+channel.value<3?'VT-CRS-0063':'');el.oninput=()=>{data[k]=el.value;try{localStorage.setItem(storageKey,JSON.stringify(data));$('saved').textContent='Saved in this browser'}catch{$('saved').textContent='Session only · export before closing'}}}
+ for(let i=0;i<7+(+channel.value<3?wireFields.length:0);i++){let el=$('n'+i),k=i===0?a:key+' / '+el.parentNode.textContent;el.value=data[k]??(i===1&&+channel.value<3?'VT-CRS-0063':'');el.oninput=()=>{data[k]=el.value;try{localStorage.setItem(storageKey,JSON.stringify(data));$('saved').textContent='Saved in this browser'}catch{$('saved').textContent='Session only · export before closing'}}}
 }
 function openNotes(i){channel.value=String(i);form();$('notes').showModal()}
 machine.onchange=channel.onchange=form;
@@ -648,7 +722,18 @@ function observed(){
   const line=document.createElement('div'),b=document.createElement('strong');
   b.textContent=title+' · ';line.append(b, (data[pref+key]||'').trim()||'Unverified');$('observed').append(line);
  }
- $('askViryl').textContent='Hi Viryl, for WarmTone serial '+(data[machine.value+' serial']||'[press serial]')+', please confirm fitment of three VT-CRS-0063 thermocouples. Can you mark the exact Input, Top and Bottom ports on a photo or piping drawing for this build? Please include the approved replacement procedure, insertion depth, thread, seal and torque. For each probe, please show the cable tag and route, junctions, panel, input module, channel, terminal numbers, sensor type and polarity on the applicable electrical drawing, with revision.';
+ $('wirePress').value=machine.value;
+ $('pathTitle').textContent=labelsTC[choice]+' · Signal path';
+ $('wireEdit').textContent='Record '+labelsTC[choice]+' connections';
+ $('wireFacts').replaceChildren();
+ const serial=(data[machine.value+' serial']||'').trim();
+ const field=k=>(data[pref+k]||'').trim();
+ for(const [key,value] of [['Serial / panel',[serial,field('Panel ID')].filter(Boolean).join(' / ')],['Drawing & revision',field('Drawing number & revision')],['Probe / cable',[field('Sensor end / tag'),field('Connector / cable ID')].filter(Boolean).join(' / ')],['Wire IDs (+ / −)',field('Wire IDs (+ / −)')],['Terminal block / pair',field('Terminal block / pair')],['Panel / module / input',field('Panel / module / input')],['Rack / slot / channel',field('Rack / slot / channel')],['PLC tag',field('PLC tag')],['Module status',field('Module status')]]){
+  if(!value&&key==='Module status')continue;
+  const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+  dt.textContent=key;dd.textContent=value||'Unverified';dd.classList.toggle('empty',!value);row.append(dt,dd);$('wireFacts').append(row);
+ }
+ $('askViryl').textContent='Hi Viryl, please send the as-built electrical drawing and thermocouple I/O and termination schedule for our WarmTone, serial '+(serial||'[press serial]')+', panel '+(field('Panel ID')||'[panel ID]')+'. For each VT-CRS-0063 process manifold probe (Input / common supply, Top / upper return, Bottom / lower return), please identify the wire numbering convention, both wire IDs and polarity, cable and junction tags, terminal pairs, PLC module model, rack, slot, channel and matching HMI tag. Please include the drawing revision and relevant I/O configuration or tag list. Do these three readings share a module? Can you compare the raw inputs with the HMI trend? Please also confirm fitment, mark the three probe ports on a piping drawing and provide the approved replacement procedure, including sensor type, depth, thread, seal and torque.';
  $('copyStatus').textContent='';
 }
 function pickTC(i){
@@ -675,7 +760,9 @@ for(let k=0;k<3;k++)for(let id of ['pick','spots']){
  let b=document.createElement('button');b.onclick=()=>pickTC(k);b.setAttribute('aria-label',labelsTC[k]+' · '+names[k]);if(id==='pick')b.textContent=labelsTC[k];$(id).append(b);
 }
 function openTrace(){let i=keys.indexOf(sel);$('pressPick').value=machine.value;pickTC(i>=0&&i<3?i:choice);tr.showModal();tr.scrollTop=0}
-$('pressPick').onchange=()=>{machine.value=$('pressPick').value;observed()};
+$('pressPick').onchange=$('wirePress').onchange=e=>{machine.value=$('pressPick').value=e.target.value;observed()};
+$('wireEdit').onclick=()=>openNotes(choice);
+$('supportShortcut').onclick=()=>{const d=$('serviceRequest');d.open=true;d.querySelector('summary').focus();d.scrollIntoView({block:'nearest'})};
 $('closeTrace').onclick=()=>tr.close();
 $('traceBtn').onclick=openTrace;
 $('jumpPipe').onclick=()=>{tr.close();go('man','detail');window.scrollTo(0,0)};
@@ -698,7 +785,8 @@ function updateMap(i){
  });
  $('route').textContent=routes[i];
  $('wireSensor').textContent=names[i];
- $('wireRead').textContent='HMI · Heat/Cool Valves → '+labelsTC[i];
+ $('wireRead').textContent=labelsTC[i]+' reading';
+ $('wirePair').textContent=i?'Condensate / water':'Steam / water';
 }
 tr.querySelectorAll('[data-zone]').forEach(el=>{
  el.onclick=()=>pickTC(+el.dataset.zone);
@@ -763,6 +851,7 @@ function showShop(k){
 }
 paper.onerror=()=>{$('picInfo').textContent='Photo unavailable. Reload the viewer to try again.'};
 function setMap(tab){
+ tr.classList.toggle('wiring',tab==='signals');
  tr.querySelectorAll('[data-map]').forEach(b=>{
   const yes=tab===b.dataset.map;b.setAttribute('aria-pressed',yes);$(b.dataset.map).hidden=!yes;
  });
