@@ -45,6 +45,7 @@ const FIELD_ALIASES: Record<string, string[]> = {
   jackets_arrived: ['Jackets Arrived', 'Jackets', 'arrived? 3'],
   ship_date: ['Ship Date', 'SHIP DATE', 'Shipped Date', 'Date Shipped'],
   order_number: ['Order Number', 'ORDER NUMBER', 'Order #', 'Invoice Number'],
+  packing: ['Order & packing notes', 'ORDER NUMBER'],
   invoice_total: ['Invoice Total', 'Client Invoice', 'Client Invoice Total', 'Total Price', 'Quote Total', 'Invoice Amount', 'Amount'],
   deposit: ['Deposit', 'DEPOSIT? Y/N', 'Deposit Received'],
   notes: ['Notes', 'Production Notes', 'Project Notes'],
@@ -288,16 +289,6 @@ function airtableValueForField(field: AirtableFieldMeta, value: number) {
   return String(value);
 }
 
-function choiceForFieldValue(field: AirtableFieldMeta, value: unknown) {
-  const raw = stringValue(value).trim();
-  if (!raw) return undefined;
-
-  const choices = field.options?.choices || [];
-  if (!choices.length) return raw;
-
-  return choices.find(choice => choiceKey(choice.name) === choiceKey(raw))?.name;
-}
-
 function sanitizedAirtableValueForField(field: AirtableFieldMeta, value: unknown): unknown {
   if (isEmptyAirtableValue(value)) return undefined;
 
@@ -320,17 +311,12 @@ function sanitizedAirtableValueForField(field: AirtableFieldMeta, value: unknown
   }
 
   if (field.type === 'singleSelect') {
-    return choiceForFieldValue(field, value);
+    // Airtable typecast adds new options. Never fuzzy-match or discard a new value.
+    return stringValue(value).trim() || undefined;
   }
 
   if (field.type === 'multipleSelects') {
-    const rawValues = Array.isArray(value)
-      ? value.map(item => stringValue(item))
-      : stringValue(value).split(',');
-    const choices = rawValues
-      .map(item => choiceForFieldValue(field, item))
-      .filter((item): item is string => Boolean(item));
-
+    const choices = (Array.isArray(value) ? value : [value]).map(v => stringValue(v).trim()).filter(Boolean);
     return choices.length ? Array.from(new Set(choices)) : undefined;
   }
 
@@ -504,7 +490,6 @@ function resolveAirtableStageValue(stage: string, tables: AirtableTableMeta[] = 
 }
 
 const COMPLETED_COPY_ALIAS_GROUPS = [
-  FIELD_ALIASES.job_id,
   FIELD_ALIASES.customer,
   FIELD_ALIASES.matrix,
   FIELD_ALIASES.quantity,
@@ -512,7 +497,7 @@ const COMPLETED_COPY_ALIAS_GROUPS = [
   FIELD_ALIASES.weight,
   FIELD_ALIASES.speed,
   FIELD_ALIASES.ship_date,
-  FIELD_ALIASES.order_number,
+  FIELD_ALIASES.packing,
   FIELD_ALIASES.notes,
   FIELD_ALIASES.dash_notes,
   FIELD_ALIASES.due_note,
@@ -663,9 +648,9 @@ async function findAirtableRecordId(jobId: string) {
   const recordIdPattern = /^rec[a-zA-Z0-9]{14,}$/;
   if (recordIdPattern.test(jobId)) return jobId;
 
-  const fieldName = airtableJobIdField();
+  const fieldName = airtableJobIdField().toLowerCase() === 'matrix' ? 'Matrix' : airtableJobIdField();
   const params = new URLSearchParams({
-    maxRecords: '1',
+    maxRecords: '2',
     filterByFormula: `{${fieldName}}='${escapeFormulaValue(jobId)}'`,
   });
 
@@ -679,6 +664,7 @@ async function findAirtableRecordId(jobId: string) {
     throw new Error(data.error?.message || `Airtable lookup failed (${res.status})`);
   }
 
+  if ((data.records?.length || 0) > 1) throw new Error('Ambiguous job. Select a specific production record.');
   return data.records?.[0]?.id;
 }
 
@@ -782,116 +768,98 @@ function resolveAirtableTable(tables: AirtableTableMeta[], configuredTable: stri
   return tables.find(table => table.id === configuredTable || table.name === configuredTable);
 }
 
+const TRANSFER_KEY = 'Transfer key';
+const SOURCE_SNAPSHOT = 'Production snapshot';
+
+function snapshot(record: AirtableRecord) {
+  return JSON.stringify(Object.fromEntries(Object.entries(record.fields).sort(([a], [b]) => a.localeCompare(b))));
+}
+
 function completedFieldsFromRecord(record: AirtableRecord, production: AirtableTableMeta, completed: AirtableTableMeta) {
   const fields: Record<string, unknown> = {};
-
-  for (const targetField of completed.fields) {
-    if (!isWritableField(targetField)) continue;
-
-    const sourceField = matchingSourceFieldForCompletedTarget(targetField, production, record);
-    const value = sourceField ? record.fields[sourceField.name] : undefined;
-
-    const sanitized = sanitizedAirtableValueForField(targetField, value);
-    if (sanitized === undefined) continue;
-    fields[targetField.name] = sanitized;
+  if (production.id === completed.id) throw new Error('Production and Completed must be separate tables');
+  for (const name of [TRANSFER_KEY, SOURCE_SNAPSHOT]) {
+    if (!completed.fields.some(f => f.name === name && isWritableField(f))) {
+      throw new Error('Missing Completed field: ' + name);
+    }
+  }
+  for (const target of completed.fields) {
+    if (!isWritableField(target) || /\(legacy\)$|^quantity copy$/i.test(target.name)) continue;
+    const source = matchingSourceFieldForCompletedTarget(target, production, record);
+    if (!source) continue;
+    const value = sanitizedAirtableValueForField(target, record.fields[source.name]);
+    if (value !== undefined) fields[target.name] = value;
   }
 
+  // Never use the order/packing notes, a dropdown option or a different job as a fallback.
+  const matrix = field(record.fields, FIELD_ALIASES.matrix).trim();
+  const quantity = parseQuantity(rawField(record.fields, FIELD_ALIASES.quantity));
+  const colors = rawField(record.fields, FIELD_ALIASES.colors);
+  const name = field(record.fields, FIELD_ALIASES.customer).trim();
+  if (!matrix || /^(tbc|tbd|n\/a|unknown|pending|[?-]+)$/i.test(matrix)) throw new Error('Set a final Matrix before completing this job');
+  if (!quantity || !Number.isSafeInteger(quantity) || quantity < 1) throw new Error('Set a positive whole Quantity before completing this job');
+  if (!stringValue(colors).trim() || /^(tbc|tbd|unknown|pending|[?-]+)$/i.test(stringValue(colors).trim())) throw new Error('Set Colors before completing this job');
+  if (!name) throw new Error('Set Job Name before completing this job');
+
+  for (const [key, value] of Object.entries({ matrix, quantity, colors, customer: name })) {
+    const target = resolveAirtableField(completed, FIELD_ALIASES[key]);
+    if (!target || !isWritableField(target)) throw new Error('Missing writable Completed field: ' + key);
+    fields[target.name] = target.type === 'multipleSelects'
+      ? (Array.isArray(value) ? value : [stringValue(value)])
+      : target.type === 'number' ? value : stringValue(value);
+  }
+
+  const stage = resolveAirtableField(completed, FIELD_ALIASES.stage);
+  if (stage && isWritableField(stage)) fields[stage.name] = resolveAirtableStageValue('completed', [], completed);
+  // Preserve even fields with no compatible destination, e.g. test press status.
+  fields[SOURCE_SNAPSHOT] = snapshot(record);
   return fields;
 }
 
-function completedFallbackFields(fields: Record<string, unknown>, completed: AirtableTableMeta) {
-  const fieldNames = new Set<string>();
-  for (const aliases of [
-    FIELD_ALIASES.job_id,
-    FIELD_ALIASES.customer,
-    FIELD_ALIASES.matrix,
-    FIELD_ALIASES.quantity,
-    FIELD_ALIASES.order_number,
-    FIELD_ALIASES.notes,
-    FIELD_ALIASES.dash_notes,
-  ]) {
-    const field = resolveAirtableField(completed, aliases);
-    if (field) fieldNames.add(field.name);
+function verifyArchive(row: AirtableRecord, expected: Record<string, unknown>) {
+  if (!row?.id || !row.fields) throw new Error('Completed record could not be verified');
+  const normalize = (v: unknown) => Array.isArray(v) ? JSON.stringify([...v].sort()) : v ?? '';
+  for (const [name, value] of Object.entries(expected)) {
+    if (normalize(row.fields[name]) !== normalize(value)) {
+      throw new Error('Completed did not match Production for ' + name + '. Source retained for review.');
+    }
   }
-
-  return Object.fromEntries(
-    Object.entries(fields).filter(([key]) => fieldNames.has(key))
-  );
 }
 
-async function createCompletedRecord(completed: AirtableTableMeta, fields: Record<string, unknown>) {
-  const create = async (fieldsToCreate: Record<string, unknown>) => {
-    const res = await airtableFetch(tableUrl('', completed.name), {
-      method: 'POST',
-      headers: airtableHeaders(),
-      body: JSON.stringify({ fields: fieldsToCreate, typecast: true }),
+async function saveVerifiedCompletion(completed: AirtableTableMeta, source: AirtableRecord, fields: Record<string, unknown>, key: string) {
+  fields[TRANSFER_KEY] = key;
+  // A matrix can be shared across variants, re-presses and split runs.
+  // Only resume this exact source operation, never add to a previous quantity.
+  const params = new URLSearchParams({ maxRecords: '2', filterByFormula: `{Transfer key}='${escapeFormulaValue(key)}'` });
+  const lookup = async () => {
+    const response = await airtableFetch(tableUrl('?' + params.toString(), completed.name), {
+      headers: airtableHeaders(), cache: 'no-store',
     });
-    const created = await res.json() as { id?: string; error?: { message?: string } };
-    return { res, created };
+    const data = await response.json() as AirtableListResponse;
+    if (!response.ok || !data.records || data.records.length > 1) {
+      throw new Error(data.error?.message || 'Cannot uniquely verify Completed transfer');
+    }
+    return data.records[0];
   };
-
-  const firstAttempt = await create(fields);
-  if (firstAttempt.res.ok) return firstAttempt.created;
-
-  const fallbackFields = completedFallbackFields(fields, completed);
-  if (Object.keys(fallbackFields).length && Object.keys(fallbackFields).length < Object.keys(fields).length) {
-    const fallbackAttempt = await create(fallbackFields);
-    if (fallbackAttempt.res.ok) return fallbackAttempt.created;
-    throw new Error(
-      fallbackAttempt.created.error?.message ||
-      firstAttempt.created.error?.message ||
-      `Airtable completed record create failed (${fallbackAttempt.res.status})`
-    );
+  let row = await lookup();
+  if (!row) {
+    const res = await airtableFetch(tableUrl('', completed.name), {
+      method: 'PATCH', headers: airtableHeaders(),
+      body: JSON.stringify({
+        performUpsert: { fieldsToMergeOn: [TRANSFER_KEY] },
+        records: [{ fields }], typecast: true,
+      }),
+    });
+    const saved = await res.json() as AirtableListResponse;
+    if (!res.ok || !saved.records?.[0]?.id) throw new Error(saved.error?.message || 'Completed write failed');
+    row = await lookup();
+    if (row?.id !== saved.records[0].id) throw new Error('Could not confirm Completed row');
   }
-
-  throw new Error(firstAttempt.created.error?.message || `Airtable completed record create failed (${firstAttempt.res.status})`);
-}
-
-function formulaField(fieldName: string) {
-  return `{${fieldName.replace(/}/g, '\\}')}}`;
-}
-
-function formulaEquals(fieldName: string, value: string) {
-  return `${formulaField(fieldName)}='${escapeFormulaValue(value)}'`;
-}
-
-async function findMatchingCompletedRecord(record: AirtableRecord, completed: AirtableTableMeta) {
-  const matrix = field(record.fields, FIELD_ALIASES.matrix);
-  const jobId = field(record.fields, FIELD_ALIASES.job_id);
-  const orderNumber = field(record.fields, FIELD_ALIASES.order_number);
-  const customer = field(record.fields, FIELD_ALIASES.customer);
-
-  const matrixField = resolveAirtableField(completed, FIELD_ALIASES.matrix);
-  const jobIdField = resolveAirtableField(completed, FIELD_ALIASES.job_id);
-  const orderField = resolveAirtableField(completed, FIELD_ALIASES.order_number);
-  const customerField = resolveAirtableField(completed, FIELD_ALIASES.customer);
-
-  const formulas: string[] = [];
-  if (matrix && matrixField) formulas.push(formulaEquals(matrixField.name, matrix));
-  if (jobId && jobIdField && jobId !== matrix) formulas.push(formulaEquals(jobIdField.name, jobId));
-  if (orderNumber && customer && orderField && customerField) {
-    formulas.push(`AND(${formulaEquals(orderField.name, orderNumber)}, ${formulaEquals(customerField.name, customer)})`);
+  verifyArchive(row, fields);
+  if (snapshot(await getAirtableRecord(source.id)) !== fields[SOURCE_SNAPSHOT]) {
+    throw new Error('Production changed during completion. Both records retained for review.');
   }
-
-  if (!formulas.length) return undefined;
-
-  const filterByFormula = formulas.length === 1 ? formulas[0] : `OR(${formulas.join(', ')})`;
-  const params = new URLSearchParams({
-    maxRecords: '1',
-    filterByFormula,
-  });
-
-  const res = await airtableFetch(`${tableUrl('', completed.name)}?${params.toString()}`, {
-    headers: airtableHeaders(),
-    cache: 'no-store',
-  });
-  const data = await res.json() as AirtableListResponse;
-
-  if (!res.ok) {
-    throw new Error(data.error?.message || `Airtable completed lookup failed (${res.status})`);
-  }
-
-  return data.records?.[0];
+  return row;
 }
 
 async function completeAirtableRecord(
@@ -910,70 +878,13 @@ async function completeAirtableRecord(
   if (!production) throw new Error(`Airtable table not found: ${airtableJobsTable()}`);
   if (!completed) throw new Error(`Airtable table not found: ${airtableCompletedTable()}`);
 
-  const matchingCompleted = await findMatchingCompletedRecord(record, completed);
-  if (matchingCompleted) {
-    const productionQuantityField = resolveAirtableField(production, FIELD_ALIASES.quantity);
-    const completedQuantityField = resolveAirtableField(completed, FIELD_ALIASES.quantity);
-    const productionQuantity = productionQuantityField ? parseQuantity(record.fields[productionQuantityField.name]) : undefined;
-    const completedQuantity = completedQuantityField ? parseQuantity(matchingCompleted.fields[completedQuantityField.name]) : undefined;
-
-    if (
-      productionQuantityField &&
-      completedQuantityField &&
-      productionQuantity !== undefined &&
-      productionQuantity > 0 &&
-      completedQuantity !== undefined &&
-      completedQuantity >= 0
-    ) {
-      const mergedQuantity = productionQuantity + completedQuantity;
-      const completedFieldsToUpdate: Record<string, unknown> = {
-        [completedQuantityField.name]: airtableValueForField(completedQuantityField, mergedQuantity),
-      };
-      const completedDashNotesField = resolveAirtableField(completed, FIELD_ALIASES.dash_notes);
-      if (completedDashNotesField && isWritableField(completedDashNotesField)) {
-        completedFieldsToUpdate[completedDashNotesField.name] = stripDashboardMarkers(matchingCompleted.fields[completedDashNotesField.name]);
-      }
-
-      const updateCompletedRes = await airtableFetch(tableUrl(`/${encodeURIComponent(matchingCompleted.id)}`, completed.name), {
-        method: 'PATCH',
-        headers: airtableHeaders(),
-        body: JSON.stringify({
-          fields: completedFieldsToUpdate,
-          typecast: true,
-        }),
-      });
-      const updatedCompleted = await updateCompletedRes.json() as { error?: { message?: string } };
-
-      if (!updateCompletedRes.ok) {
-        throw new Error(updatedCompleted.error?.message || `Airtable completed quantity merge failed (${updateCompletedRes.status})`);
-      }
-
-      const deleteRes = await airtableFetch(tableUrl(`/${encodeURIComponent(recordId)}`), {
-        method: 'DELETE',
-        headers: airtableHeaders(),
-      });
-      const deleted = await deleteRes.json() as { deleted?: boolean; error?: { message?: string } };
-
-      if (!deleteRes.ok || !deleted.deleted) {
-        throw new Error(deleted.error?.message || `Airtable production record delete failed (${deleteRes.status})`);
-      }
-
-      return {
-        completedRecordId: matchingCompleted.id,
-        deletedRecordId: recordId,
-        mergedCompletedRecord: true,
-        completedQuantity: mergedQuantity,
-      };
-    }
-  }
-
   const fields = completedFieldsFromRecord(record, production, completed);
   const completedDashNotesField = resolveAirtableField(completed, FIELD_ALIASES.dash_notes);
   if (completedDashNotesField && fields[completedDashNotesField.name] !== undefined) {
     fields[completedDashNotesField.name] = stripDashboardMarkers(fields[completedDashNotesField.name]);
   }
 
-  const created = await createCompletedRecord(completed, fields);
+  const created = await saveVerifiedCompletion(completed, record, fields, recordId + ':complete');
 
   const deleteRes = await airtableFetch(tableUrl(`/${encodeURIComponent(recordId)}`), {
     method: 'DELETE',
@@ -1057,7 +968,7 @@ export async function createAirtableJobSplit(
   const totalQuantity = parseQuantity(record.fields[quantityField.name]);
   const remainingQuantity = parseQuantity(input.quantity);
   if (!totalQuantity || totalQuantity <= 0) throw new Error('Current job quantity is not a number Airtable can split');
-  if (!remainingQuantity || remainingQuantity <= 0) throw new Error('Enter the remaining quantity as a number');
+  if (!remainingQuantity || !Number.isSafeInteger(remainingQuantity) || remainingQuantity <= 0) throw new Error('Enter the remaining quantity as a number');
   if (remainingQuantity >= totalQuantity) {
     throw new Error(`Remaining quantity must be less than total quantity (${totalQuantity})`);
   }
@@ -1075,7 +986,7 @@ export async function createAirtableJobSplit(
     completedFields[completedDashNotesField.name] = withRunMarker(sourceDashNotes, 1, 2);
   }
 
-  const completedRecord = await createCompletedRecord(completed, completedFields);
+  const completedRecord = await saveVerifiedCompletion(completed, record, completedFields, recordId + ':split:' + totalQuantity);
 
   const productionFields: Record<string, unknown> = {
     [quantityField.name]: airtableValueForField(quantityField, remainingQuantity),
