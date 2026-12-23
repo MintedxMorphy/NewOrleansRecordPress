@@ -8,6 +8,7 @@ import { NewOrleansRecordPressArticle } from "@/components/blog/new-orleans-reco
 import { FinebiltPressArticle } from "@/components/blog/finebilt-press-article"
 import { VinylPressingTurnaroundArticle } from "@/components/blog/vinyl-pressing-turnaround-article"
 import { VinylTestPressingArticle } from "@/components/blog/vinyl-test-pressing-article"
+import { HowManyRecordsToPressArticle } from "@/components/blog/how-many-records-to-press-article"
 import {
   SITE_URL,
   absoluteUrl,
@@ -139,6 +140,8 @@ export default async function BlogArticlePage({ params }: PageProps) {
           <VinylPressingTurnaroundArticle post={post} />
         ) : slug === "vinyl-test-pressing" ? (
           <VinylTestPressingArticle post={post} />
+        ) : slug === "how-many-records-to-press" ? (
+          <HowManyRecordsToPressArticle post={post} />
         ) : null}
       </main>
       <Footer />

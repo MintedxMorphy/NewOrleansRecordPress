@@ -23,6 +23,32 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "how-many-records-to-press",
+    title: "How Many Vinyl Records Should You Press First?",
+    seoTitle: "How Many Vinyl Records Should I Press?",
+    description:
+      "Most first vinyl runs should be 100 to 300 records. How to size yours from real sales, count giveaways, and why a repress isn't instant.",
+    datePublished: "2026-12-23",
+    dateModified: "2026-12-23",
+    faqs: [
+      {
+        question: "Should I press the same number of CDs or cassettes as records?",
+        answer:
+          "Not by default. Size each format from its own sales history. NORP can add CDs and cassettes to a vinyl order, but the people who want a record and the people who want a CD are not always the same, so don't copy one number to the other.",
+      },
+      {
+        question: "Can pre-orders tell me how many records to press?",
+        answer:
+          "Yes, they are the best data you will get, because each one is a paid sale. Open them once the plant has confirmed a schedule, then use the count plus your show and store estimates to set the run.",
+      },
+      {
+        question: "Is 100 records too few to get into record stores?",
+        answer:
+          "No. A local shop is usually deciding on a few copies, not a few hundred. Ask the stores you want how many they would take before you order, and count their answers into your total.",
+      },
+    ],
+  },
+  {
     slug: "vinyl-test-pressing",
     title: "What to Listen For on a Vinyl Test Pressing",
     seoTitle: "What to Listen For on a Test Pressing",
