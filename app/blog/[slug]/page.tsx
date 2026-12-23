@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/blog/json-ld"
 import { NewOrleansRecordPressArticle } from "@/components/blog/new-orleans-record-press-article"
 import { FinebiltPressArticle } from "@/components/blog/finebilt-press-article"
 import { VinylPressingTurnaroundArticle } from "@/components/blog/vinyl-pressing-turnaround-article"
+import { VinylTestPressingArticle } from "@/components/blog/vinyl-test-pressing-article"
 import {
   SITE_URL,
   absoluteUrl,
@@ -136,6 +137,8 @@ export default async function BlogArticlePage({ params }: PageProps) {
           <NewOrleansRecordPressArticle post={post} />
         ) : slug === "vinyl-pressing-turnaround" ? (
           <VinylPressingTurnaroundArticle post={post} />
+        ) : slug === "vinyl-test-pressing" ? (
+          <VinylTestPressingArticle post={post} />
         ) : null}
       </main>
       <Footer />

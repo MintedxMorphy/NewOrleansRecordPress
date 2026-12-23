@@ -23,6 +23,32 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "vinyl-test-pressing",
+    title: "What to Listen For on a Vinyl Test Pressing",
+    seoTitle: "What to Listen For on a Test Pressing",
+    description:
+      "How to review a vinyl test pressing: what to check, which noises matter, why to use more than one turntable, and how to report a problem.",
+    datePublished: "2026-12-22",
+    dateModified: "2026-12-22",
+    faqs: [
+      {
+        question: "How many test pressings should I order?",
+        answer:
+          "At NORP you get as many test pressings as you pay for, and most artists choose five. Five copies are enough to tell a flaw on one record from a flaw that shows up on every record.",
+      },
+      {
+        question: "Can I sell or give away my extra test pressings?",
+        answer:
+          "They're your records, and plenty of labels give extras to DJs or sell them to fans. Don't expect a blank label to prove anything on its own: Discogs only lists a copy as a test pressing when it is clearly marked as one.",
+      },
+      {
+        question: "What happens if the test pressing has a real problem?",
+        answer:
+          "Tell us the side, track and time, and how many copies it shows up on. If the fault is in the cut, the side has to be cut again and new tests made, which adds time. If it's in the master, that's a mastering fix before anything is recut.",
+      },
+    ],
+  },
+  {
     slug: "vinyl-pressing-turnaround",
     title: "How Long Does It Take to Press Vinyl?",
     seoTitle: "How Long Does Vinyl Pressing Take?",
