@@ -15,6 +15,7 @@ function formatDate(iso: string) {
 }
 
 export function NewOrleansRecordPressArticle({ post }: { post: BlogPost }) {
+  const heroImage = post.heroImage!
   return (
     <article className="mx-auto max-w-3xl px-6 lg:px-10">
       <header className="mb-10">
@@ -40,10 +41,10 @@ export function NewOrleansRecordPressArticle({ post }: { post: BlogPost }) {
 
       <figure className="mb-12 overflow-hidden rounded-2xl bg-black">
         <Image
-          src={post.heroImage.src}
-          alt={post.heroImage.alt}
-          width={post.heroImage.width}
-          height={post.heroImage.height}
+          src={heroImage.src}
+          alt={heroImage.alt}
+          width={heroImage.width}
+          height={heroImage.height}
           className="h-auto w-full"
           priority
         />

@@ -6,6 +6,7 @@ import { Footer } from "@/components/hoxton/footer"
 import { JsonLd } from "@/components/blog/json-ld"
 import { NewOrleansRecordPressArticle } from "@/components/blog/new-orleans-record-press-article"
 import { FinebiltPressArticle } from "@/components/blog/finebilt-press-article"
+import { VinylPressingTurnaroundArticle } from "@/components/blog/vinyl-pressing-turnaround-article"
 import {
   SITE_URL,
   absoluteUrl,
@@ -32,7 +33,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!post) return {}
 
   const url = postUrl(post)
-  const imageUrl = absoluteUrl(post.heroImage.src)
+  const hero = post.heroImage
+  const imageUrl = hero ? absoluteUrl(hero.src) : undefined
   const title = `${post.seoTitle ?? post.title} | New Orleans Record Press`
 
   return {
@@ -47,27 +49,31 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       siteName: "New Orleans Record Press",
       publishedTime: post.datePublished,
       modifiedTime: post.dateModified,
-      images: [
-        {
-          url: imageUrl,
-          width: post.heroImage.width,
-          height: post.heroImage.height,
-          alt: post.heroImage.alt,
-        },
-      ],
+      ...(hero && imageUrl
+        ? {
+            images: [
+              {
+                url: imageUrl,
+                width: hero.width,
+                height: hero.height,
+                alt: hero.alt,
+              },
+            ],
+          }
+        : {}),
     },
     twitter: {
-      card: "summary_large_image",
+      card: hero ? "summary_large_image" : "summary",
       title: post.title,
       description: post.description,
-      images: [imageUrl],
+      ...(imageUrl ? { images: [imageUrl] } : {}),
     },
   }
 }
 
 function articleJsonLd(post: BlogPost) {
   const url = postUrl(post)
-  const imageUrl = absoluteUrl(post.heroImage.src)
+  const imageUrl = post.heroImage ? absoluteUrl(post.heroImage.src) : undefined
 
   return {
     "@context": "https://schema.org",
@@ -76,7 +82,7 @@ function articleJsonLd(post: BlogPost) {
         "@type": "BlogPosting",
         headline: post.title,
         description: post.description,
-        image: imageUrl,
+        ...(imageUrl ? { image: imageUrl } : {}),
         datePublished: post.datePublished,
         dateModified: post.dateModified,
         mainEntityOfPage: {
@@ -128,6 +134,8 @@ export default async function BlogArticlePage({ params }: PageProps) {
           <FinebiltPressArticle post={post} />
         ) : slug === "new-orleans-record-press" ? (
           <NewOrleansRecordPressArticle post={post} />
+        ) : slug === "vinyl-pressing-turnaround" ? (
+          <VinylPressingTurnaroundArticle post={post} />
         ) : null}
       </main>
       <Footer />

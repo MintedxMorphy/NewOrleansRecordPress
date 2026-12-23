@@ -12,7 +12,7 @@ export type BlogPost = {
   description: string
   datePublished: string
   dateModified: string
-  heroImage: {
+  heroImage?: {
     src: string
     alt: string
     width: number
@@ -22,6 +22,32 @@ export type BlogPost = {
 }
 
 export const BLOG_POSTS: BlogPost[] = [
+  {
+    slug: "vinyl-pressing-turnaround",
+    title: "How Long Does It Take to Press Vinyl?",
+    seoTitle: "How Long Does Vinyl Pressing Take?",
+    description:
+      "Vinyl takes about 2 to 3 months at NORP from an approved lacquer. Here's when the clock starts, what comes before it, and what delays a pressing.",
+    datePublished: "2026-12-22",
+    dateModified: "2026-12-22",
+    faqs: [
+      {
+        question: "Does the 2 to 3 months include mastering and lacquer cutting?",
+        answer:
+          "No. Our estimate starts once the lacquer is approved. Mastering and cutting come before that, even when we arrange them for you, so add that time to your plan.",
+      },
+      {
+        question: "Should I open pre-orders before the plant confirms a schedule?",
+        answer:
+          "No. Wait until the plant confirms the schedule, then give buyers a ship date with some padding. Moving a date before anyone has paid costs nothing. Moving it after costs you trust.",
+      },
+      {
+        question: "What if I need records for a specific show or tour?",
+        answer:
+          "Tell us the date when you ask for a quote, and count backward from it, including shipping to wherever the records need to be. If the date can't be met, it's better to know before you order than after.",
+      },
+    ],
+  },
   {
     slug: "finebilt-press",
     title: "Not Every Record Should Look the Same",

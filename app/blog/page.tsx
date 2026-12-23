@@ -69,7 +69,7 @@ export default function BlogIndexPage() {
       description: post.description,
       url: postUrl(post),
       datePublished: post.datePublished,
-      image: absoluteUrl(post.heroImage.src),
+      ...(post.heroImage ? { image: absoluteUrl(post.heroImage.src) } : {}),
     })),
   }
 
@@ -100,16 +100,18 @@ export default function BlogIndexPage() {
             {posts.map((post) => (
               <li key={post.slug}>
                 <article className="overflow-hidden rounded-2xl border border-border bg-card">
-                  <Link href={`/blog/${post.slug}`} className="block overflow-hidden">
-                    <Image
-                      src={post.heroImage.src}
-                      alt={post.heroImage.alt}
-                      width={post.heroImage.width}
-                      height={post.heroImage.height}
-                      className="aspect-[5/4] h-auto w-full object-cover object-center"
-                      priority
-                    />
-                  </Link>
+                  {post.heroImage ? (
+                    <Link href={`/blog/${post.slug}`} className="block overflow-hidden">
+                      <Image
+                        src={post.heroImage.src}
+                        alt={post.heroImage.alt}
+                        width={post.heroImage.width}
+                        height={post.heroImage.height}
+                        className="aspect-[5/4] h-auto w-full object-cover object-center"
+                        priority
+                      />
+                    </Link>
+                  ) : null}
                   <div className="px-6 py-8 sm:px-8">
                     <time
                       className="text-sm text-muted-foreground"
