@@ -23,6 +23,32 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "what-is-a-lacquer",
+    title: "What Is a Lacquer, and Do You Need One?",
+    seoTitle: "What Is a Vinyl Lacquer? Do You Need One?",
+    description:
+      "A vinyl lacquer is the soft master disc your music is cut into before plating. What it is, why it's never played, and what you send instead.",
+    datePublished: "2026-12-24",
+    dateModified: "2026-12-24",
+    faqs: [
+      {
+        question: "Is a lacquer the same thing as an acetate?",
+        answer:
+          "In everyday use, yes. People often call cut lacquers acetates, even though the coating is nitrocellulose. When a mastering engineer or a plant uses either word, they usually mean the same cut disc.",
+      },
+      {
+        question: "Can I keep my lacquer after the records are pressed?",
+        answer:
+          "Usually not in playable shape. A production lacquer is used up in plating and then discarded. If you want a cut disc as a keepsake, ask for a separate one when you book mastering, and expect to pay for the extra blank and lathe time.",
+      },
+      {
+        question: "What happens if a lacquer is damaged before plating?",
+        answer:
+          "It gets recut. A scratch, or a lacquer that sat too long, carries into the metal parts and onto every record pressed from them. The fix is a new cut, which costs a blank and lathe time and can push your schedule back.",
+      },
+    ],
+  },
+  {
     slug: "how-many-records-to-press",
     title: "How Many Vinyl Records Should You Press First?",
     seoTitle: "How Many Vinyl Records Should I Press?",
