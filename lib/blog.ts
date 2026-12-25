@@ -23,6 +23,32 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "180-gram-vinyl",
+    title: "Does 180 Gram Vinyl Sound Better?",
+    seoTitle: "180 Gram Vinyl: Does It Sound Better?",
+    description:
+      "180 gram vinyl doesn't sound better than 140 g from the same master. What the weight does and doesn't do, and why it's NORP's standard.",
+    datePublished: "2026-12-25",
+    dateModified: "2026-12-25",
+    faqs: [
+      {
+        question: "Is 200 gram vinyl better than 180 gram?",
+        answer:
+          "Not for sound. The groove is the same at either weight. At NORP, 190 to 200 g is what our hand-operated Finebilt press produces for splatter, glitter, eco-mix and marble records, so the extra weight comes with the effect rather than as a sound upgrade.",
+      },
+      {
+        question: "Will a 180 gram record still warp in the heat?",
+        answer:
+          "Yes. A heavier record is stiffer and a little more resistant to flexing, but heat softens vinyl at any weight. Store records upright, out of the sun and out of hot cars, and ship them in mailers sized so they can't slide around.",
+      },
+      {
+        question: "Should I print 180 gram on my jacket or hype sticker?",
+        answer:
+          "If the records are 180 g, yes. Plenty of buyers look for it, and it costs you nothing to say. Just don't promise it means better sound. Name your mastering and cutting engineer too, because that's what actually shaped the sound.",
+      },
+    ],
+  },
+  {
     slug: "what-is-a-lacquer",
     title: "What Is a Lacquer, and Do You Need One?",
     seoTitle: "What Is a Vinyl Lacquer? Do You Need One?",
