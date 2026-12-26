@@ -11,6 +11,7 @@ import { VinylTestPressingArticle } from "@/components/blog/vinyl-test-pressing-
 import { HowManyRecordsToPressArticle } from "@/components/blog/how-many-records-to-press-article"
 import { WhatIsALacquerArticle } from "@/components/blog/what-is-a-lacquer-article"
 import { OneEightyGramVinylArticle } from "@/components/blog/180-gram-vinyl-article"
+import { VinylPreOrdersArticle } from "@/components/blog/vinyl-pre-orders-article"
 import {
   SITE_URL,
   absoluteUrl,
@@ -148,6 +149,8 @@ export default async function BlogArticlePage({ params }: PageProps) {
           <WhatIsALacquerArticle post={post} />
         ) : slug === "180-gram-vinyl" ? (
           <OneEightyGramVinylArticle post={post} />
+        ) : slug === "vinyl-pre-orders" ? (
+          <VinylPreOrdersArticle post={post} />
         ) : null}
       </main>
       <Footer />

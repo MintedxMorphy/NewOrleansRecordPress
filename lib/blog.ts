@@ -23,6 +23,32 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "vinyl-pre-orders",
+    title: "How to Run a Vinyl Pre-Order Without Burning Fans",
+    seoTitle: "Vinyl Pre-Orders: How to Fund a Pressing",
+    description:
+      "When to open a vinyl pre-order, how to set a ship date you can hit, and what US rules say about delays. From a New Orleans pressing plant.",
+    datePublished: "2026-12-26",
+    dateModified: "2026-12-26",
+    faqs: [
+      {
+        question: "Should I charge pre-order buyers at checkout or when the records ship?",
+        answer:
+          "Charging at checkout is what actually funds the pressing, so most independent artists do it. Charging later is easier on fans but leaves you paying the plant out of pocket. Under the FTC's mail order rule, the shipping clock starts when you receive a properly completed order, which includes full or partial payment.",
+      },
+      {
+        question: "Can I open a pre-order before my album is mastered?",
+        answer:
+          "You can take interest, such as an email list or a waitlist, but don't take money with a ship date attached. Mastering, lacquer cutting and artwork proofs can each slip by weeks. Wait until the lacquer is approved, when NORP's 2 to 3 month production clock starts.",
+      },
+      {
+        question: "Should I offer local pickup on a vinyl pre-order?",
+        answer:
+          "Yes, if you have a release show or a regular venue. Pickup saves buyers the postage, saves you packing time, and brings people to the show. Set the pickup date inside the same ship window as everything else, not on the earliest possible day.",
+      },
+    ],
+  },
+  {
     slug: "180-gram-vinyl",
     title: "Does 180 Gram Vinyl Sound Better?",
     seoTitle: "180 Gram Vinyl: Does It Sound Better?",
