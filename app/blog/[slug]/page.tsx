@@ -12,6 +12,7 @@ import { HowManyRecordsToPressArticle } from "@/components/blog/how-many-records
 import { WhatIsALacquerArticle } from "@/components/blog/what-is-a-lacquer-article"
 import { OneEightyGramVinylArticle } from "@/components/blog/180-gram-vinyl-article"
 import { VinylPreOrdersArticle } from "@/components/blog/vinyl-pre-orders-article"
+import { SplatterMarbleSmokeVinylArticle } from "@/components/blog/splatter-marble-smoke-vinyl-article"
 import {
   SITE_URL,
   absoluteUrl,
@@ -151,6 +152,8 @@ export default async function BlogArticlePage({ params }: PageProps) {
           <OneEightyGramVinylArticle post={post} />
         ) : slug === "vinyl-pre-orders" ? (
           <VinylPreOrdersArticle post={post} />
+        ) : slug === "splatter-marble-smoke-vinyl" ? (
+          <SplatterMarbleSmokeVinylArticle post={post} />
         ) : null}
       </main>
       <Footer />

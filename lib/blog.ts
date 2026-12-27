@@ -23,6 +23,32 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "splatter-marble-smoke-vinyl",
+    title: "Splatter, Marble, Smoke: How Effect Vinyl Is Made",
+    seoTitle: "How Splatter, Marble and Smoke Vinyl Are Made",
+    description:
+      "How splatter, marble and smoke vinyl are made, what each means for consistency and noise, and how to choose. From a New Orleans pressing plant.",
+    datePublished: "2026-12-27",
+    dateModified: "2026-12-27",
+    faqs: [
+      {
+        question: "Can I choose where the splatter lands on my records?",
+        answer:
+          "No. You choose the base color and the splatter colors, but the pattern forms as the vinyl flows in the press, so every record comes out different. If you need every copy to look the same, choose a solid or translucent color instead.",
+      },
+      {
+        question: "Will my effect vinyl look like the mock-up?",
+        answer:
+          "Close, not exact. A mock-up shows what the colors are meant to do. Splatter, marble and smoke vary from copy to copy, and some come out lighter, darker or busier than the image. Approve the effect expecting that range.",
+      },
+      {
+        question: "Should I number a limited color run?",
+        answer:
+          "If you're calling it limited, state the run size, and numbering by hand makes that count visible. Collectors pay attention to the number; \"limited\" on its own tells them very little.",
+      },
+    ],
+  },
+  {
     slug: "vinyl-pre-orders",
     title: "How to Run a Vinyl Pre-Order Without Burning Fans",
     seoTitle: "Vinyl Pre-Orders: How to Fund a Pressing",
