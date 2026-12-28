@@ -23,6 +23,32 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "33-or-45-rpm",
+    title: "33 or 45 RPM: Which Speed Should Your Record Be?",
+    seoTitle: "33 vs 45 RPM Vinyl: How to Choose a Speed",
+    description:
+      "Should your record be 33 or 45 RPM? Side lengths, sound and cost, and when 45 is worth a second disc. From a New Orleans vinyl pressing plant.",
+    datePublished: "2026-12-28",
+    dateModified: "2026-12-28",
+    faqs: [
+      {
+        question: "Can each side of a record play at a different speed?",
+        answer:
+          "Yes. Each side is cut on its own lacquer, so one side can be 33 and the other 45. It confuses listeners, though, so print the speed for each side on the label and the jacket.",
+      },
+      {
+        question: "Will a 45 RPM 12-inch play on any turntable?",
+        answer:
+          "Most turntables play both 33 and 45. Some cheaper or older belt-drive models make you move the belt by hand to change speed, which is worth mentioning on your product page if you sell a 12-inch at 45.",
+      },
+      {
+        question: "Does 45 RPM make a record louder?",
+        answer:
+          "Not by itself. Cutting level depends mostly on side length and bass. A short side can be cut hotter at either speed; 45 just leaves less time per side to work with.",
+      },
+    ],
+  },
+  {
     slug: "splatter-marble-smoke-vinyl",
     title: "Splatter, Marble, Smoke: How Effect Vinyl Is Made",
     seoTitle: "How Splatter, Marble and Smoke Vinyl Are Made",
