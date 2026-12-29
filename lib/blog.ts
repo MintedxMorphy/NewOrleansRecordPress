@@ -23,6 +23,32 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "7-inch-vs-12-inch",
+    title: "7-Inch or 12-Inch: Which Size Fits Your Record?",
+    seoTitle: "7 Inch vs 12 Inch Vinyl: Which Should You Press?",
+    description:
+      "7-inch or 12-inch vinyl? How much music each holds, what to do with a song that's too long, and when a single belongs on a 12-inch.",
+    datePublished: "2026-12-29",
+    dateModified: "2026-12-29",
+    faqs: [
+      {
+        question: "Can a 7-inch hold two songs per side?",
+        answer:
+          "Only if together they fit in about 5 minutes at 45 RPM, or 6 to 7 minutes at 33 1/3 with a quieter cut. Two short punk songs, yes. Two pop songs, usually not.",
+      },
+      {
+        question: "Do 7-inch records need an adapter to play?",
+        answer:
+          "Only if they have a large center hole. A 7-inch with a small hole fits a standard turntable spindle. Large-hole 45s need an adapter, so ask before you order which hole yours will have.",
+      },
+      {
+        question: "Can I release the same songs on a 7-inch and a 12-inch?",
+        answer:
+          "Yes, but each size needs its own lacquers and stampers, because the groove is cut for one diameter. Budget it as two separate pressings, not one with a second size added.",
+      },
+    ],
+  },
+  {
     slug: "33-or-45-rpm",
     title: "33 or 45 RPM: Which Speed Should Your Record Be?",
     seoTitle: "33 vs 45 RPM Vinyl: How to Choose a Speed",

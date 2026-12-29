@@ -14,6 +14,7 @@ import { OneEightyGramVinylArticle } from "@/components/blog/180-gram-vinyl-arti
 import { VinylPreOrdersArticle } from "@/components/blog/vinyl-pre-orders-article"
 import { SplatterMarbleSmokeVinylArticle } from "@/components/blog/splatter-marble-smoke-vinyl-article"
 import { ThirtyThreeOrFortyFiveRpmArticle } from "@/components/blog/33-or-45-rpm-article"
+import { SevenInchVsTwelveInchArticle } from "@/components/blog/7-inch-vs-12-inch-article"
 import {
   SITE_URL,
   absoluteUrl,
@@ -157,6 +158,8 @@ export default async function BlogArticlePage({ params }: PageProps) {
           <SplatterMarbleSmokeVinylArticle post={post} />
         ) : slug === "33-or-45-rpm" ? (
           <ThirtyThreeOrFortyFiveRpmArticle post={post} />
+        ) : slug === "7-inch-vs-12-inch" ? (
+          <SevenInchVsTwelveInchArticle post={post} />
         ) : null}
       </main>
       <Footer />
