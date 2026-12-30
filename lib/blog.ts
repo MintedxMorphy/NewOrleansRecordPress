@@ -23,6 +23,32 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "single-or-double-lp",
+    title: "Single or Double LP? How Long a Vinyl Album Can Be",
+    seoTitle: "How Long Can a Vinyl Album Be? Single vs Double LP",
+    description:
+      "How long can an album be on one vinyl LP? Side-length limits, when to go double, and how to split a long album, with Staind's first LP as the example.",
+    datePublished: "2026-12-30",
+    dateModified: "2026-12-30",
+    faqs: [
+      {
+        question: "Can a 50-minute album fit on one LP?",
+        answer:
+          "It can be cut, at about 25 minutes a side, but at a lower level and with less bass. Rare Form Mastering calls 24 minutes the practical max for a pop or rock side. For loud music, a double LP or dropping one song usually sounds better.",
+      },
+      {
+        question: "Does a double LP have to play at 45 RPM?",
+        answer:
+          "No. Most double LPs play at 33 1/3. 45 is an option when every side is under about 15 minutes, and the faster speed helps treble and detail near the label.",
+      },
+      {
+        question: "What if one side is much longer than the other?",
+        answer:
+          "If both sides are well under about 18 minutes, it rarely matters. If one side runs long, move a song across or put the quieter songs on the longer side, since quiet, low-bass material takes less groove space.",
+      },
+    ],
+  },
+  {
     slug: "7-inch-vs-12-inch",
     title: "7-Inch or 12-Inch: Which Size Fits Your Record?",
     seoTitle: "7 Inch vs 12 Inch Vinyl: Which Should You Press?",
