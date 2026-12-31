@@ -23,6 +23,32 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "gatefold-or-single-jacket",
+    title: "Gatefold or Single Jacket? How to Choose Vinyl Packaging",
+    seoTitle: "Vinyl Packaging: Gatefold, Single Jacket or Insert?",
+    description:
+      "How to choose vinyl packaging: single jacket, gatefold, insert or printed sleeve, with Stones Throw's NxWorries Yes Lawd! reissue as the example.",
+    datePublished: "2026-12-31",
+    dateModified: "2026-12-31",
+    faqs: [
+      {
+        question: "Does the jacket change how a record sounds?",
+        answer:
+          "No. The jacket doesn't touch the sound. The inner sleeve can affect how the record looks and plays over time: plain paper sleeves can scuff the surface, so a poly-lined sleeve is the safer default.",
+      },
+      {
+        question: "What has to go on the spine?",
+        answer:
+          "Artist, title and catalog number. Record stores file albums spine-out, so the spine is often the only part a shopper sees. A single LP has a narrow spine, so keep the type short and large enough to read.",
+      },
+      {
+        question: "Can I use my streaming cover art for the jacket?",
+        answer:
+          "Only if you have the original layered file. A 12-inch jacket printed at 300 DPI needs roughly 3,700 pixels across the front alone, before bleed, so a 3,000-pixel streaming cover falls short. We need layered PSD, AI or PDF at 300 to 600 DPI with fonts outlined.",
+      },
+    ],
+  },
+  {
     slug: "single-or-double-lp",
     title: "Single or Double LP? How Long a Vinyl Album Can Be",
     seoTitle: "How Long Can a Vinyl Album Be? Single vs Double LP",
