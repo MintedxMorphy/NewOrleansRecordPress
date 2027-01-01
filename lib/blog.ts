@@ -23,6 +23,32 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "eco-mix-vinyl",
+    title: "What Is Eco-Mix Vinyl? Recycled Records Explained",
+    seoTitle: "What Is Eco-Mix Vinyl? Recycled vs PVC-Free Records",
+    description:
+      "What eco-mix vinyl is, how it's made and how it sounds, and how it differs from PVC-free records, with Raffi's and The Revivalists' 2026 reissues.",
+    datePublished: "2027-01-01",
+    dateModified: "2027-01-01",
+    faqs: [
+      {
+        question: "Is eco-mix vinyl still plastic?",
+        answer:
+          "Yes. Eco-mix is PVC, the same plastic as any vinyl record, reground from scrap and pressed again. It keeps material out of the trash, but it isn't plastic-free. PVC-free records use a different material altogether.",
+      },
+      {
+        question: "Can I choose the exact color of an eco-mix record?",
+        answer:
+          "No. The color depends on which scrap goes into the mix, so it varies from run to run and from copy to copy. If the disc has to match your artwork, choose a solid or translucent color instead.",
+      },
+      {
+        question: "Is an eco-mix record heavier than a standard record?",
+        answer:
+          "At NORP, yes. Our standard 12-inch weight is 180 g, and eco-mix runs on our hand-operated Finebilt press at 190 to 200 g. The extra weight comes with the press, not as a sound upgrade.",
+      },
+    ],
+  },
+  {
     slug: "gatefold-or-single-jacket",
     title: "Gatefold or Single Jacket? How to Choose Vinyl Packaging",
     seoTitle: "Vinyl Packaging: Gatefold, Single Jacket or Insert?",

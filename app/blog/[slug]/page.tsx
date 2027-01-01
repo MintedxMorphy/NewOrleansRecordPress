@@ -17,6 +17,7 @@ import { ThirtyThreeOrFortyFiveRpmArticle } from "@/components/blog/33-or-45-rpm
 import { SevenInchVsTwelveInchArticle } from "@/components/blog/7-inch-vs-12-inch-article"
 import { SingleOrDoubleLpArticle } from "@/components/blog/single-or-double-lp-article"
 import { GatefoldOrSingleJacketArticle } from "@/components/blog/gatefold-or-single-jacket-article"
+import { EcoMixVinylArticle } from "@/components/blog/eco-mix-vinyl-article"
 import {
   SITE_URL,
   absoluteUrl,
@@ -166,6 +167,8 @@ export default async function BlogArticlePage({ params }: PageProps) {
           <SingleOrDoubleLpArticle post={post} />
         ) : slug === "gatefold-or-single-jacket" ? (
           <GatefoldOrSingleJacketArticle post={post} />
+        ) : slug === "eco-mix-vinyl" ? (
+          <EcoMixVinylArticle post={post} />
         ) : null}
       </main>
       <Footer />
